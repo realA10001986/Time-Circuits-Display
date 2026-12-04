@@ -38,7 +38,7 @@ Features include
   - ["Time-cycling"](#time-cycling): Movie-accurate time travel times displayed in *destination time* and *last time departed* displays, and cycled in configurable interval
   - [Exhibition mode](#exhibition-mode): Show a fixed time in *Present Time* display instead of a running clock. Helpful for filming or museums.
 - Network capabilities:
-  - Advanced network-accessible [Config Portal](#the-config-portal) for setup (http://timecircuits.local)
+  - Advanced network-accessible [Web Portal](#the-web-portal) for setup (http://timecircuits.local)
   - [Wireless communication](#connecting-props-wirelessly-bttf-network-bttfn) with compatible props such as CircuitSetup's [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-kit/) and [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), as well as the [Dash Gauges](https://circuitsetup.us/product/delorean-time-machine-dash-gauge-control-board/), [VSR](https://vsr.out-a-ti.me) and modified [Futaba Remote Control](https://circuitsetup.us/product/futaba-remote-stanley-display-wireless-control-kit/), for synchronized Time Travel sequences, replaying movie scenes, mutual remote control, and more. No need for even more wires in your Delorean.
   - [Home Assistant](#home-assistant--mqtt) (MQTT) support for sending and displaying messages, remote controlling and more.
   - Easy [firmware updates](#firmware-installation--firmware-update) over-the-air. No need to send in stuff for firmware updates, it's the 2020s after all.
@@ -63,7 +63,7 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 #### What's new in version 4.00?
 
-- GPS speed logic change: "Display GPS speed" and "Provide GPS speed to BTTFN clients" Config Portal options are gone. User can now switch between _Evaluate GPS speed_ and _Do not evaluate GPS Speed_ on-the-fly through keypad command ```8```. This toggles between (a) displaying GPS speed on speedo as well as sending it to BTTFN clients, and (b) using a rotary encoder, displaying "0", temperature, or switching the speedo off, depending on hardware configuration and other option settings.
+- GPS speed logic change: "Display GPS speed" and "Provide GPS speed to BTTFN clients" Web Portal options are gone. User can now switch between _Evaluate GPS speed_ and _Do not evaluate GPS Speed_ on-the-fly through keypad command ```8```. This toggles between (a) displaying GPS speed on speedo as well as sending it to BTTFN clients, and (b) using a rotary encoder, displaying "0", temperature, or switching the speedo off, depending on hardware configuration and other option settings.
 - If GPS does not have a fix, the speedo will display "-" permanently (and no longer switch to "0" after a while). To avoid this, issue keypad command ```8``` to switch away from GPS speed.
 - The former GPS speed "Update rate" selector is now labeled "GPS speed" and got a "disabled" option item which allows categorically disable GPS speed (which should be done in case of a permanently stationary installation to avoid polling the GPS receiver unnecessarily frequently).
 - GPS: Keypad commands ```950```/```951``` disable/enable the GPS fix indicator in the present time's year field. Defaults to on.
@@ -81,21 +81,21 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 >SD/SDHC/SDXC cards up to 32GB are supported. The card needs to be FAT32-formatted (not exFAT). Transcend, Sandisk Industrial and Ultra, Verbatim Premium and Samsung Pro Endurance SDHC cards usually work fine. Some SD cards might not be recognized due to off-specs initialization quirks. SDUC cards are not supported.
 
-The second step is to establish access to the TCD's configuration website ("Config Portal") in order to configure your TCD:
+The second step is to establish access to the TCD's configuration website ("Web Portal") in order to configure your TCD:
 
 - Power up the TCD and wait until it shows a time (which is probably wrong).
 - Connect your computer or handheld device to the WiFi network "TCD-AP".
-- Navigate your browser to http://timecircuits.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://timecircuits.local or http://192.168.4.1 to enter the Web Portal.
 
 #### Time zone and Time
 
 The next step is to set the time zone. If the time zone isn't properly configured, the TCD will show a wrong time and DST (daylight saving) will not be switched on/off correctly.
 
-- Click on "Settings" on the Config Portal's main page,
+- Click on "Settings" on the Web Portal's main page,
 - specify your [time zone](#-time-zone), and
 - click "SAVE".
 
-The TCD will reboot. Afterwards, please re-connect your computer/handheld to "TCD-AP" and re-enter the Config Portal as described above.
+The TCD will reboot. Afterwards, please re-connect your computer/handheld to "TCD-AP" and re-enter the Web Portal as described above.
 
 Setting actual time:
 - If the TCD is going to be connected to a WiFi network with internet access as described below, it will receive time information through NTP (network time protocol). No user interaction is required.
@@ -120,7 +120,7 @@ It is ok to leave the TCD in this mode if there is no WiFi network available.
 
 >Please do not leave computers/handhelds permanently connected to the TCD's AP. These devices might think they are connected to the internet and therefore hammer the TCD with DNS and HTTP requests which might lead to packet loss and disruptions.
 
->If you want your device to remain in AP-mode, please choose a suitable WiFi channel on the Config Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
+>If you want your device to remain in AP-mode, please choose a suitable WiFi channel on the Web Portal's "WiFi Configuration" page. See [here](#-wifi-channel).
 
 </details>
 
@@ -128,7 +128,7 @@ In a typical **home setup**, however, you might want to connect the TCD to your 
 
 ![STAmode](img/stamode.png)
 
-To connect your TCD to your WiFi network, navigate to the Config Portal and click on "WiFi Configuration". The bare minimum is to select an WiFi network name (SSID) and a WiFi password.
+To connect your TCD to your WiFi network, navigate to the Web Portal and click on "WiFi Configuration". The bare minimum is to select an WiFi network name (SSID) and a WiFi password.
 
 <details>
 <summary>More...</summary>
@@ -142,22 +142,22 @@ After saving the WiFi configuration settings, the TCD reboots and tries to conne
 
 If your TCD is **mounted in a car**, there is a special Car Mode that allows having a WiFi network configured (for administrative purposes and NTP time synchronization) and switching between AP-Mode and WiFi-connection through keypad commands. See [here](#car-mode) and [here](#car-setup---best-practice). So, despite using your TCD in a car, you can at this point configure a WiFi Connection, eg. to your cell phone's hotspot, and then put the TCD into Car Mode which reboots it into Access-Point mode.
 
-After completing these steps, your TCD is ready for use; you can also continue configuring it to your personal preferences through the Config Portal.
+After completing these steps, your TCD is ready for use; you can also continue configuring it to your personal preferences through the Web Portal.
 
-## The Config Portal
+## The Web Portal
 
-The "Config Portal" is the TCD's configuration website. 
+The "Web Portal" is the TCD's configuration website. 
 
-| ![The Config Portal](img/cpm.png) |
+| ![The Web Portal](img/cpm.png) |
 |:--:| 
-| *The Config Portal's main page* |
+| *The Web Portal's main page* |
 
 It can be accessed as follows:
 
 #### If TCD is in AP mode
 
 - Connect your computer or handheld device to the WiFi network "TCD-AP".
-- Navigate your browser to http://timecircuits.local or http://192.168.4.1 to enter the Config Portal.
+- Navigate your browser to http://timecircuits.local or http://192.168.4.1 to enter the Web Portal.
 - (For proper operation, please disconnect your computer or handheld from TCD-AP when you are done with configuring your TCD. These devices can cause high network traffic, resulting in severe performance penalties.)
 
 #### If TCD is connected to WiFi network
@@ -168,9 +168,9 @@ It can be accessed as follows:
   <details>
   <summary>More...</summary>
 
-  >Accessing the Config Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
+  >Accessing the Web Portal through this address requires the operating system of your handheld/computer to support Bonjour/mDNS: Windows 10 version TH2     (1511) [other sources say 1703] and later, Android 13 and later; MacOS and iOS since the dawn of time.
 
-  >If connecting to http://timecircuits.local fails due to a name resolution error, you need to find out the TCD's IP address: Hold ```ENTER``` on the TCD's keypad for 2 seconds, then repeatedly  press ```8``` until "NETWORK" is shown, then press ```5```. The TCD will show its current IP address. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as shown on the display) in order to enter the Config Portal.
+  >If connecting to http://timecircuits.local fails due to a name resolution error, you need to find out the TCD's IP address: Hold ```ENTER``` on the TCD's keypad for 2 seconds, then repeatedly  press ```8``` until "NETWORK" is shown, then press ```5```. The TCD will show its current IP address. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as shown on the display) in order to enter the Web Portal.
 </details>
 
 In the main menu, click on "Settings" or "Peripherals" to configure your TCD. 
@@ -179,7 +179,7 @@ In the main menu, click on "Settings" or "Peripherals" to configure your TCD.
 |:--:| 
 | *Click for full screenshot* |
 
-A full reference of the Config Portal is [here](#appendix-a-the-config-portal).
+A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
 ## Basic Operation
 
@@ -219,13 +219,13 @@ Neither the Gregorian nor the Julian Calendar know a "year 0"; 1AD followed afte
 
 "Time cycling" is a decorative mode of operation in which the device cycles through a list of pre-programmed *destination* and *last time departed* times. These pre-programmed times match the dates/times of all time-travels that take place in the three movies.
 
-Time-cycling is enabled by setting up a **_Time-cycling Interval_** in the Config Portal or the [keypad menu](#how-to-select-the-time-cycling-interval). The device will then cycle through named list every 5th, 10th, 15th, 30th or 60th minute. The option **_Animate time-cycling_** decides whether the times simply switch or the cycling event looks like someone entered a new destination date.
+Time-cycling is enabled by setting up a **_Time-cycling Interval_** in the Web Portal or the [keypad menu](#how-to-select-the-time-cycling-interval). The device will then cycle through named list every 5th, 10th, 15th, 30th or 60th minute. The option **_Animate time-cycling_** decides whether the times simply switch or the cycling event looks like someone entered a new destination date.
 
 Triggering a time-travel pauses time-cycling for 30 minutes.
 
 ### World Clock mode
 
-In World Clock (WC) mode, the red and yellow displays show not some stale times, but current time in other time zones. These time zones can be configured in Config Portal. At least one time zone (for either the red or yellow display) must be configured in order to use WC mode. Optionally, also names for cities/locations for these time zones can be entered in the Config Portal and shown [instead of the date or alternately](#world-clock-mode-1). Names can only contain letters a-z, numbers 0-9, space and minus. 
+In World Clock (WC) mode, the red and yellow displays show not some stale times, but current time in other time zones. These time zones can be configured in Web Portal. At least one time zone (for either the red or yellow display) must be configured in order to use WC mode. Optionally, also names for cities/locations for these time zones can be entered in the Web Portal and shown [instead of the date or alternately](#world-clock-mode-1). Names can only contain letters a-z, numbers 0-9, space and minus. 
 
 | [![Watch the video](https://img.youtube.com/vi/Uk1W7D6Ab9Y/0.jpg)](https://youtu.be/Uk1W7D6Ab9Y) |
 |:--:|
@@ -548,7 +548,7 @@ To travel back to actual present time, hold ```9``` for 2 seconds.
 
 ### Persistent / Non-persistent time travels
 
-On the Config Portal's "Settings" page, there is an option item named **_Make time travel persistent_**. The default is off. 
+On the Web Portal's "Settings" page, there is an option item named **_Make time travel persistent_**. The default is off. 
 
 If time travels are persistent
 - any *destination time* entered (by typing ```mmddyyyyhhMM```/```mmddyyyy```/```hhMM```) is immediately saved and retrieved upon power-up/reboot.
@@ -584,13 +584,13 @@ For technical reasons, the beep is suppressed whenever other sounds are played-b
 
 When you press ```ENTER``` without a command, the TCD, or rather "Marty McFly", will tell you the time out loud.
 
-Furthermore, a default "sound on the hour" can be enabled in the Config Portal, which consists of the clock tower bell and a time announcement from "Marty McFly".
+Furthermore, a default "sound on the hour" can be enabled in the Web Portal, which consists of the clock tower bell and a time announcement from "Marty McFly".
 
 ## Night mode
 
 In night-mode, by default, the *destination time* and *last time departed* displays are switched off, the *present time* display is dimmed to a minimum, and the volume of sound playback is reduced (except the alarm). Apart from considerably increasing the displays' lifetime, night-mode reduces the power consumption of the device from around 4.5W to around 2.5W.
 
-You can configure the displays' behavior in night-mode in the Config Portal: They can individually be dimmed or switched off in night-mode.
+You can configure the displays' behavior in night-mode in the Web Portal: They can individually be dimmed or switched off in night-mode.
 
 #### Manually switching to night-mode
 
@@ -598,7 +598,7 @@ To toggle night-mode on/off manually, hold ```4```.
 
 #### Scheduled night-mode
 
-In the Config Portal, a schedule for night-mode can be programmed. You can choose from various time-schedule presets or set up a daily schedule with your preferred start and end hours.
+In the Web Portal, a schedule for night-mode can be programmed. You can choose from various time-schedule presets or set up a daily schedule with your preferred start and end hours.
 
 The presets are for typical home, office and shop setups, and they assume the TCD to be in use (ie night-mode off) at the following times:
 - Home: Mon-Thu 5pm-11pm, Fri 1pm-1am, Sat 9am-1am, Sun 9am-11pm
@@ -613,13 +613,13 @@ Night mode schedules are always based on actual local present time.
 
 #### Sensor-controlled night-mode
 
-You can also connect a light sensor to your TCD for night-mode switching: When the sensor reports a lux level below or equal the threshold set in the Config Portal, the TCD will go into night-mode.
+You can also connect a light sensor to your TCD for night-mode switching: When the sensor reports a lux level below or equal the threshold set in the Web Portal, the TCD will go into night-mode.
 
 If both a schedule and the light sensor are enabled, the sensor will overrule the schedule only in non-night-mode hours; ie it will never switch off night-mode when night-mode is active according to the schedule.
 
 Switching on/off night-mode manually deactivates any schedule and the light sensor for 30 minutes. Afterwards, a programmed schedule and/or the light sensor will overrule the manual setting.
 
-To use a light sensor, check the option _Use light sensor_ in the Config Portal. You can observe the measured lux level through the [keypad menu](#how-to-view-sensor-info) to find out about the right lux threshold for your environment.
+To use a light sensor, check the option _Use light sensor_ in the Web Portal. You can observe the measured lux level through the [keypad menu](#how-to-view-sensor-info) to find out about the right lux threshold for your environment.
 
 For information on supported sensor models/types and configuration, see [here](AddOns.md#light-sensor).
 
@@ -639,7 +639,7 @@ Legacy means a simple one-time alarm sound at the programmed time. The default a
 
 In extended mode, the alarm sounds for two minutes, and can be stopped by pressing or holding ```ENTER``` while the alarm sound plays.
 
-If Snooze is enabled in the Config Portal, 
+If Snooze is enabled in the Web Portal, 
 - (briefly) pressing ```ENTER``` while the alarm sounds starts Snooze: The alarm will be silenced and repeat after the configured "Snooze Time".
 - hold ```ENTER``` for 2 seconds while the alarm sounds to stop the alarm.
 
@@ -713,7 +713,7 @@ The firmware supports some additional, user-provided sound effects, which it wil
 - "ttaccel.mp3": Will be played immediately upon triggering a time travel when a speedo is connected, during the acceleration phase (ie while the speedo counts up to 88). This sound is then interrupted by the usual time travel sound. You can use, for instance, the sound of a car accelerating for this. This sound is played through [line-out](#audio-output), if enabled.
 - "ttcancel.mp3": Will be played when a time travel acceleration phase is canceled by hitting the brake on the [Remote](#futaba-remote-control). This sound is played through [line-out](#audio-output), if enabled.
 - "hour.mp3": Will be played every hour, on the hour. If this file is present, it will be played [instead of the default](#-play-default-sound-on-the-hour). This feature is disabled in night mode.
-- "hour-xx.mp3", xx being 00 through 23: Sounds-on-the-hour for specific hours that will be played instead of "hour.mp3". If a sound for a specific hour is not present, "hour.mp3" will be played, if that one exists, otherwise the default (if enabled in the Config Portal). This feature is disabled in night mode.
+- "hour-xx.mp3", xx being 00 through 23: Sounds-on-the-hour for specific hours that will be played instead of "hour.mp3". If a sound for a specific hour is not present, "hour.mp3" will be played, if that one exists, otherwise the default (if enabled in the Web Portal). This feature is disabled in night mode.
 - "key1.mp3" - "key9.mp3": Will be played on a ```50x``` keypad command (x=1-9); additionally, "key3.mp3"/"key6.mp3" will be played when holding the ```3```/```6``` key for 2 seconds. Those sounds are played through [line-out](#audio-output), if enabled.
 - "ha-alert.mp3"/"ha-alart-p.mp3"/"ha-alart-l.mp3": Will be played when a [HA/MQTT message](#display-messages) is received.
 
@@ -721,9 +721,9 @@ Those files are not provided here. You can use any mp3, with a bitrate of 128kpb
 
 ### Installing Custom & Replacement Audio Files
 
-Replacements and custom sounds can either be uploaded through the Config Portal or copied to the SD card’s root folder using a computer.
+Replacements and custom sounds can either be uploaded through the Web Portal or copied to the SD card’s root folder using a computer.
 
-On the Config Portal's main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "Upload". The firmware will store the uploaded mp3 files on the SD card.
+On the Web Portal's main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "Upload". The firmware will store the uploaded mp3 files on the SD card.
 
 In order to delete a file from the SD card, upload a file whose name is prefixed with "delete-". For example: To delete "ttaccel.mp3" from the SD card, upload a file named "delete-ttaccel.mp3"; the file's contents does not matter, so it's easiest to use a newly created empty file. The firmware detects the "delete-" part and, instead of storing the uploaded file, it throws it away and deletes "ttaccel.mp3" from the SD card.
 
@@ -773,7 +773,7 @@ Menu navigation uses
 - ```5``` or ```ENTER``` for select, and
 - ```9``` for cancel/quit.
 
-Data entry, such as for dates and times, is done through the keypad's number keys and works as follows: Whenever a data entry is requested, the field for that data is lit (while the rest of the display is dark) and a pre-set value is shown. If you want to keep that pre-set, press ```ENTER``` to proceed to next field. Otherwise press a digit on the keypad; the pre-set is then overwritten by the value entered. 2 digits can be entered (4 for years). After entering a value, press ```ENTER``` to proceed. A month needs to be entered numerically (01-12), and hours need to be entered in 24-hour notation (00-23), regardless of 12-hour or 24-hour mode as per the Config Portal setting.
+Data entry, such as for dates and times, is done through the keypad's number keys and works as follows: Whenever a data entry is requested, the field for that data is lit (while the rest of the display is dark) and a pre-set value is shown. If you want to keep that pre-set, press ```ENTER``` to proceed to next field. Otherwise press a digit on the keypad; the pre-set is then overwritten by the value entered. 2 digits can be entered (4 for years). After entering a value, press ```ENTER``` to proceed. A month needs to be entered numerically (01-12), and hours need to be entered in 24-hour notation (00-23), regardless of 12-hour or 24-hour mode as per the Web Portal setting.
 
 After invoking the keypad menu, the first step is to choose a menu item. The available items are  
 - set the alarm ("ALARM"),
@@ -812,7 +812,7 @@ The alarm time can also quickly be set by typing ```11hhMM``` (eg. ```110645``` 
 
 The alarm is recurring, i.e. it rings daily at the programmed time, unless disabled. 
 
-The alarm time is, by default, based on your actual local time, not the time displayed (eg after a time travel). It can, however, be configured to be based on the time displayed, in the Config Portal.
+The alarm time is, by default, based on your actual local time, not the time displayed (eg after a time travel). It can, however, be configured to be based on the time displayed, in the Web Portal.
 
 *The alarm will not sound when the keypad menu is active at the programmed alarm time.*
 
@@ -878,7 +878,7 @@ Pressing ```9``` at any point cancels and quits the menu.
 
 #### How to set the Real Time Clock (RTC):
 
-If you can't use network time (NTP) as a source of time, you need to manually adjust the TCD's clock. Moreover, manual clock adjustment is a required prerequisite for using [GPS](#gps-receiver). Before setting the TCD's clock, it is essential that you set the correct time zone in the [Config Portal](#the-config-portal).
+If you can't use network time (NTP) as a source of time, you need to manually adjust the TCD's clock. Moreover, manual clock adjustment is a required prerequisite for using [GPS](#gps-receiver). Before setting the TCD's clock, it is essential that you set the correct time zone in the [Web Portal](#the-web-portal).
 
 Always set your actual local present time here; if you want to display some other time, use the Time Travel function. 
 
@@ -946,7 +946,7 @@ Press ```9``` in the main menu.
 
 In the movie, Doc turns the knob on his TFC drive switch and the Time Circuits immediately turn on. Your TCD, due to its extended capabilities, takes a bit longer to boot. In re-create the "immediacy" of the movie scene, the TCD supports a fake power switch. 
 
-If the **_Use fake power switch_** option is checked in the Config Portal, your TCD will, when connected to power, start up and initialize everything, but stay quiet and dark. Only when the fake power switch is activated, the device will visually "power up". Likewise, you can also fake "power off" the device using this switch. Fake "off" disables the displays, all audio (except alarm, reminder and timer) and the keypad. Just like in the movie.
+If the **_Use fake power switch_** option is checked in the Web Portal, your TCD will, when connected to power, start up and initialize everything, but stay quiet and dark. Only when the fake power switch is activated, the device will visually "power up". Likewise, you can also fake "power off" the device using this switch. Fake "off" disables the displays, all audio (except alarm, reminder and timer) and the keypad. Just like in the movie.
 
 On Control Boards V1.3 and later, the pins to be connected by the switch are "GND" and "PWR Trigger":
 
@@ -963,7 +963,7 @@ On earlier Control Boards (1.2 and below), the switch needs connect the pins lab
 
 The switch needs to be a switch with a maintained contact; the pins need to remain connected for as long as the device is fake-switched-on.
 
-To use the Fake Power Switch, check **_Use fake power switch_** in the Config Portal.
+To use the Fake Power Switch, check **_Use fake power switch_** in the Web Portal.
 
 [Here](https://tfc.out-a-ti.me) are some hints for building a TFC Drive Switch like this one:
 
@@ -991,7 +991,7 @@ Unfortunately, there is no "TT_IN" pin on Control Boards V1.2 and below. There i
 
 To trigger a time-travel sequence on the Time Circuits, "TT IN" and GND must be connected for at least 200ms and then opened; the time travel is triggered upon release of the button. If the button is pressed for 3000ms (3 seconds), a ["Return from Time Travel"](#time-travel) is triggered.
 
-The Config Portal allows configuring a delay for matching/synchronizing the TCD to another prop. The delay, if any, starts running after the button is released. The time travel sequence starts after the delay has expired.
+The Web Portal allows configuring a delay for matching/synchronizing the TCD to another prop. The delay, if any, starts running after the button is released. The time travel sequence starts after the delay has expired.
 
 ## Speedometer
 
@@ -1015,7 +1015,7 @@ If you want to make your own speedo, see [here](AddOns.md#speedometer).
 
 #### Software setup
 
-In order to use the Speedometer display, select the correct model/display type in the Config Portal. 
+In order to use the Speedometer display, select the correct model/display type in the Web Portal. 
 
 ## GPS receiver
 
@@ -1026,13 +1026,13 @@ The CircuitSetup original [speedo](https://circuitsetup.us/product/delorean-time
 GPS receivers receive signals from satellites, but in order to do so, they need to be "tuned in" (in GPS-lingo: get a "fix"). This "tuning" process can take a long time; after first power up, it can take 30 minutes or more for a receiver to be able to determine its position. To speed up this process, modern GPS receivers have special "assisting" features. One key element is knowledge of current time, as this helps identifying satellite signals quicker. So, in other words, initially, you need to tell the receiver what it is supposed to tell you. However, as soon as the receiver has received satellite signals for 15-20 minutes, it saves the data it collected to its battery-backed memory and will find a fix within seconds after power-up in the future.
 
 For using GPS effectively as a long-term source of accurate time, it is therefore essential, that 
-- the correct time zone is defined in the Config Portal,
+- the correct time zone is defined in the Web Portal,
 - the Time Circuit's RTC (real time clock) is initially [set to correct local time](#how-to-set-the-real-time-clock-rtc), 
 - and the GPS receiver has been receiving data for 15-20 mins at least once a month.
 
 If/as long as the GPS receiver has a fix and receives data from satellites, the dot in the *present time*'s year field is lit. This indicator can be disabled/enabled through keypad commands ```950```/```951```.
 
-To use the GPS receiver as a source of time, the option [**_Use GPS time_**](#-use-gps-time) must be checked in the Config Portal (which it is by default).
+To use the GPS receiver as a source of time, the option [**_Use GPS time_**](#-use-gps-time) must be checked in the Web Portal (which it is by default).
 
 ### Geolocation mode
 
@@ -1057,7 +1057,7 @@ One nice feature of GPS is that the receiver can deliver current speed of moveme
 |:--:|
 | Click to watch the video |
 
-To have GPS speed displayed on your speedo, first select an [Update Rate](#-gps-speed) in the Config Portal. Keypad command ```8``` then allows switching between
+To have GPS speed displayed on your speedo, first select an [Update Rate](#-gps-speed) in the Web Portal. Keypad command ```8``` then allows switching between
 - GPS speed and 
 - [rotary encoder](#rotary-encoder) output, displaying temperature, displaying 0 or switching the speedo off, depending on other option settings and your hardware configuration. 
 
@@ -1122,9 +1122,9 @@ BTTFN requires the props to be connected to the same network, such as, for examp
 
 On the TCD, no special configuration is required for BTTFN. 
 
-On the other prop, such as CircuitSetup's [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-pcb/), [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), the [Dash Gauges](https://circuitsetup.us/product/delorean-time-machine-dash-gauge-control-board/), the [VSR](https://vsr.out-a-ti.me) or the [Futaba Remote Control kit](https://circuitsetup.us/product/futaba-remote-stanley-display-wireless-control-kit/?v=7d0db380a5b9), the TCD's hostname (usually _timecircuits_) must be entered into the *Hostname or IP address of TCD* field on the Setup page in their Config Portal - that's all.
+On the other prop, such as CircuitSetup's [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-pcb/), [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), the [Dash Gauges](https://circuitsetup.us/product/delorean-time-machine-dash-gauge-control-board/), the [VSR](https://vsr.out-a-ti.me) or the [Futaba Remote Control kit](https://circuitsetup.us/product/futaba-remote-stanley-display-wireless-control-kit/?v=7d0db380a5b9), the TCD's hostname (usually _timecircuits_) must be entered into the *Hostname or IP address of TCD* field on the Setup page in their Web Portal - that's all.
 
-To see which BTTFN clients are currently known to the TCD, either check at the Config Portal's main page or enter the keypad menu and select "BTTFN CLIENTS", 
+To see which BTTFN clients are currently known to the TCD, either check at the Web Portal's main page or enter the keypad menu and select "BTTFN CLIENTS", 
 
 #### Car Mode
 
@@ -1155,17 +1155,17 @@ TT_OUT can be used to control flux bands, lights or other DIY props.
 
 #### Signal a Time Travel
 
-If the option [TT-OUT (IO14) pin] **_signals Time Travel_** is checked in the Config Portal, the TCD sets this pin to HIGH either 5 seconds ahead of the temporal displacement sequence or - if the option **_Signal without 5s lead_** is checked - right at the start of the temporal displacement sequence. This allows third-party props to take part in time travel sequences. For more information, see [here](AddOns.md#other-props).
+If the option [TT-OUT (IO14) pin] **_signals Time Travel_** is checked in the Web Portal, the TCD sets this pin to HIGH either 5 seconds ahead of the temporal displacement sequence or - if the option **_Signal without 5s lead_** is checked - right at the start of the temporal displacement sequence. This allows third-party props to take part in time travel sequences. For more information, see [here](AddOns.md#other-props).
 
->In case CircuitSetup/A10001986 original props are connected by wire, the option **_Signal without 5s lead_** should _not_ be set since it deletes the props’ "acceleration phase"; however, if that option is set on the TCD (for instance, because third-party props, unaware of the 5 second lead, are connected by wire as well), the corresponding option must be set in the CircuitSetup/A10001986 prop's Config Portal, too. This option has no effect for wirelessly connected props.
+>In case CircuitSetup/A10001986 original props are connected by wire, the option **_Signal without 5s lead_** should _not_ be set since it deletes the props’ "acceleration phase"; however, if that option is set on the TCD (for instance, because third-party props, unaware of the 5 second lead, are connected by wire as well), the corresponding option must be set in the CircuitSetup/A10001986 prop's Web Portal, too. This option has no effect for wirelessly connected props.
 
 #### Signal Alarm
 
-If the option [TT-OUT (IO14) pin] **_signals alarm_** is checked in the Config Portal, the TCD sets this pin to HIGH upon an [alarm](#alarm); the duration for HIGH can be between 3 and 99 seconds.
+If the option [TT-OUT (IO14) pin] **_signals alarm_** is checked in the Web Portal, the TCD sets this pin to HIGH upon an [alarm](#alarm); the duration for HIGH can be between 3 and 99 seconds.
 
 #### Switching TT-OUT manually
 
-If the option [TT-OUT (IO14) pin] **_is controlled by commands 900/901_** is checked in the Config Portal, keypad commands ```900``` (off) and ```901``` (on) allow switching this pin manually. The power-up state of the TT OUT pin can be set to HIGH by checking the **_Power-up state HIGH_** option.
+If the option [TT-OUT (IO14) pin] **_is controlled by commands 900/901_** is checked in the Web Portal, keypad commands ```900``` (off) and ```901``` (on) allow switching this pin manually. The power-up state of the TT OUT pin can be set to HIGH by checking the **_Power-up state HIGH_** option.
 
 #### Limitations
 
@@ -1200,7 +1200,7 @@ Only ASCII messages are supported, the maximum length is 255 characters.
 
 ### Send messages
 
-The TCD can send configurable messages to configurable topics through keypad commands ```600``` up to ```609```. Both topics and messages are programmed in the Config Portal.
+The TCD can send configurable messages to configurable topics through keypad commands ```600``` up to ```609```. Both topics and messages are programmed in the Web Portal.
 
 ### Control the TCD via MQTT
 
@@ -1255,7 +1255,7 @@ In order to let HA/MQTT control fake power, first publish ```POWER_CONTROL_ON```
 
 ```POWER_CONTROL_OFF``` relinquishes Fake-Power control; afterwards, if a Fake-Power switch is connected, its state becomes effective. If no switch is connected, Fake-Power will be switched on.
 
-The initial power-up state of POWER_CONTROL and POWER can be configured in the [Config Portal](#-ha-controls-fake-power-at-startup).
+The initial power-up state of POWER_CONTROL and POWER can be configured in the [Web Portal](#-ha-controls-fake-power-at-startup).
 
 Keypad command ```996``` works like ```POWER_CONTROL_OFF```; it allows to separate HA from Fake-Power control. This is useful when, for instance, the broker isn't reachable.
 
@@ -1263,7 +1263,7 @@ Keypad command ```996``` works like ```POWER_CONTROL_OFF```; it allows to separa
 
 The TCD can send out notifications on time travel and/or alarm through MQTT. This enables the use of MQTT-capable devices to react to, and take part in time travel and/or alarm sequences by simply listening to the TCD's public topic **bttf/tcd/pub**.
 
-To enable the sending of time travel and/or alarm notifications, check the options **_Publish time travel events_** and/or **_Publish alarm events_** on the _HA/MQTT Settings_ page in the Config Portal. These options, however, have some implications for BTTFN-connected devices, see [below](#MQTT-vs-BTTFN).
+To enable the sending of time travel and/or alarm notifications, check the options **_Publish time travel events_** and/or **_Publish alarm events_** on the _HA/MQTT Settings_ page in the Web Portal. These options, however, have some implications for BTTFN-connected devices, see [below](#MQTT-vs-BTTFN).
 
 The timing for time travel is described [here](AddOns.md#synchronized-time-travel-through-hamqtt), in short:
 - ```PREPARE``` might be published ahead of the time travel to prepare; the timing is not specified.
@@ -1294,7 +1294,7 @@ MQTT requires a "broker" such as [mosquitto&#10548;](https://mosquitto.org/), [C
 
 ![MQTT connection](img/stamode-mqtt.png)
 
-The broker's address needs to be configured in the Config Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
+The broker's address needs to be configured in the Web Portal. It can be specified by either domain or IP (IP preferred). The default port is 1883. If a different port is to be used, append a ":" followed by the port number to the domain/IP, such as "192.168.1.5:1884". 
 
 If your broker supports protocol version 3.1.1, stick with 3.1.1. Version 5.0 has no advantages, but more overhead.
 
@@ -1346,16 +1346,16 @@ This configuration is achieved automatically by putting all props into [Car Mode
 
 Please refer to the other props' documentation, chapter "Car Setup", for details: [Flux Capacitor](https://fc.out-a%2dti.me#car-setup), [SID](https://sid.out%2da%2dti.me#car-setup), [Dash Gauges](https://dg.out%2da-ti.me#car-setup), [VSR](https://vsr.out-a%2dti.me#car-setup), [Remote Control](https://remote.out-a%2dti%2eme#car-setup).
 
-#### Accessing the Config Portal while in Car Mode
+#### Accessing the Web Portal while in Car Mode
 
 1. Connect your notebook/handheld to WiFi network "TCD-AP".
-2. Navigate your browser to the prop's Config Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
+2. Navigate your browser to the prop's Web Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
 
 #### Performing Firmware Updates
 
 1. Download the firmware binaries and sound-packs for all props to be updated to your notebook/handheld. If you want to update __several props at a time__, download the current files for all props from [one place](https://all.out-a-ti.me). For individual updates, go the the Release pages for each prop and download the .bin files under "Assets": http://tcdr.out-a-ti.me, http://fcr.out-a-ti.me, http://sidr.out-a-ti.me, http://dgr.out-a-ti.me, http://vsrr.out-a-ti.me, http://remoter.out-a-ti.me
 2. Connect said notebook/handheld to WiFi network "TCD-AP".
-3. Navigate your browser to the prop's Config Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
+3. Navigate your browser to the prop's Web Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
 4. Perform firmware update procedure. Repeat steps 2-4 for installing the sound-pack, if a new version is available.
 
 #### Time Synchonization
@@ -1366,7 +1366,7 @@ Otherwise: The TCD has no internet access while in Car Mode; this means that, la
 
 For the first alternative, it is recommended to pre-configure the TCD to connect to a WiFi network (eg. your iPhone's WiFi hotspot) when *not* in Car mode. In order to do so, 
 - quit Car Mode (```990```),
-- enter the TCD's Config Portal by connecting to "TCD-AP" and navigating to http://timecircuits.local, enter "WiFi Settings", and [connect](#connecting-to-an-existing-wifi-network) the TCD to your WiFi network.
+- enter the TCD's Web Portal by connecting to "TCD-AP" and navigating to http://timecircuits.local, enter "WiFi Settings", and [connect](#connecting-to-an-existing-wifi-network) the TCD to your WiFi network.
 - After saving the new settings and thereby rebooting, re-enable Car Mode (```991```).
 
 In order to sync time, have your WiFi network ready (eg, by enabling the iPhone hotspot), and
@@ -1377,7 +1377,7 @@ In order to sync time, have your WiFi network ready (eg, by enabling the iPhone 
 
 ## WiFi power saving features
 
-The Config Portal offers two options for WiFi power saving, one for station mode (ie when the device is connected to a WiFi network), one for AP-mode (ie when the device acts as an access point). Both options do the same: They configure a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi. 
+The Web Portal offers two options for WiFi power saving, one for station mode (ie when the device is connected to a WiFi network), one for AP-mode (ie when the device acts as an access point). Both options do the same: They configure a timer after whose expiration WiFi is switched off; the device is no longer transmitting or receiving data over WiFi. 
 
 The timers can be set to 0 (which disables them; WiFi is never switched off; this is the default) or 10-99 minutes. 
 
@@ -1404,7 +1404,7 @@ First, download main firmware and sound-pack. Both files are in every [Release p
 ### Main firmware
 
 To update the main firmware of your TCD, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the downloaded main firmware file in the _top_ file selector, and
 - click on *Update*. 
@@ -1416,12 +1416,12 @@ If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">
 
 ### Sound-pack installation
 
-After updating the main firmware, there will be a notification on the Config Portal (and the TCD will display "PLEASE INSTALL SOUND PACK" during boot) when/if the sound-pack also needs to be updated. 
+After updating the main firmware, there will be a notification on the Web Portal (and the TCD will display "PLEASE INSTALL SOUND PACK" during boot) when/if the sound-pack also needs to be updated. 
 
 _Installing/updating the sound-pack requires an [SD card](#initial-configuration)._
 
 To update the sound-pack of your TCD, 
-- enter the [Config Portal](#the-config-portal),
+- enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the TCDA-xxxx.bin file in the _top_ file selector, and
 - click on *Upload*. 
@@ -1452,7 +1452,7 @@ To reset your TCD to factory default settings, enter keypad command ```197115935
 
 ---
 
-## Appendix A: The Config Portal
+## Appendix A: The Web Portal
 
 ### Main page
 
@@ -1520,7 +1520,7 @@ See [here](#wifi-power-saving-features)
 
 ##### &#9193; Hostname
 
-The device's hostname in the WiFi network. Defaults to 'timecircuits'. This also is the domain name at which the Config Portal is accessible from a browser in the same local network. The URL of the Config Portal then is http://<i>hostname</i>.local (the default is http://timecircuits.local)
+The device's hostname in the WiFi network. Defaults to 'timecircuits'. This also is the domain name at which the Web Portal is accessible from a browser in the same local network. The URL of the Web Portal then is http://<i>hostname</i>.local (the default is http://timecircuits.local)
 
 If you have more than one TCD in your local network, please give them unique hostnames.
 
@@ -1714,9 +1714,9 @@ _Please leave this option checked. It is safe to have this option checked even w
 If this is checked, some settings are stored on the SD card. This helps to minimize write operations to the internal flash memory and to prolong the lifetime of your TCD. Apart from Flash Wear, there is another reason for using an SD card for settings: The TCD needs to save data from time to time. Writing data to internal flash memory can cause delays of up to 1.5 seconds, which interrupt sound playback and have other undesired effects.
 
 To copy settings from one SD card to another, do as follows:
-- With the old SD card still in the slot, enter the Config Portal, turn off _Save secondary settings on SD_, and click "SAVE".
+- With the old SD card still in the slot, enter the Web Portal, turn off _Save secondary settings on SD_, and click "SAVE".
 - After the TCD has rebooted, power it down, and swap the SD card for your new one.
-- Power-up the TCD, enter the Config Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
+- Power-up the TCD, enter the Web Portal, re-enable _Save secondary settings on SD_, and click "SAVE".
 
 ##### &#9193; Make time travel persistent
 
@@ -1842,7 +1842,7 @@ This selects whether the TT_OUT pin is activated upon a time-travel in order to 
 
 *__Signal without 5s lead:__* If this option is unchecked (which is the default), TT-OUT is activated 5 seconds ahead of the temporal displacement, to give the prop time to play, for example, an acceleration sequence. If this option is checked, TT-OUT is activated at the beginning of the temporal displacement sequence.
 
-Since a wired connection is mainly meant for third-party or DIY props, it is up to the nature of that prop if setting this option is needed or not. However, if you also have CircuitSetup/A10001986 original props _connected by wire_ and this option is checked, the corresponding option in the CircuitSetup/A10001986 prop's Config Portal must be set as well.
+Since a wired connection is mainly meant for third-party or DIY props, it is up to the nature of that prop if setting this option is needed or not. However, if you also have CircuitSetup/A10001986 original props _connected by wire_ and this option is checked, the corresponding option in the CircuitSetup/A10001986 prop's Web Portal must be set as well.
 
 If you have a GPS receiver, a rotary encoder or a Futaba remote control and use either of those as a source for, or control of speed, a time travel is automatically triggered by the TCD when hitting 88mph. In this case, the TCD cannot know in advance if or when a speed of 88mph is actually reached and therefore not inform other props 5 seconds _ahead_. If *__Signal without 5s lead__* is unchecked, as a result, there will be a delay of 5 seconds from when the TCD's GPS/Rotary Encoder/Futaba Remote-induced speed hits 88mph until the temporal displacement sequence actually starts. As this certainly is undesirable, this option should be checked and your wired devices should be configured to immediately start a temporal displacement sequence when TT OUT becomes HIGH.
 
