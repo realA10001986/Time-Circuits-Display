@@ -2002,21 +2002,16 @@ The reason for this is in 99.9% of cases a problem with i2c cabling connecting y
 List will be extended when problems are reported.
 
 <!--
-## Appendix D: Firmware Updates for < 4.00
+## Appendix D: Firmware Updates for Old Versions
 
-Prior to firmware version 4.00, the firmware consisted of two parts: The main firmware and a sound-pack.
+Prior to version 4.00, the firmware consisted of two parts: The main firmware and a sound-pack.
 
-In order to update TCD's with firmware versions below 4.00, these files are provided in the install/split/ folder.
-
-First, download main firmware and sound-pack. Both files are in every [Release package](https://github.com/realA10001986/Time-Circuits-Display/releases/latest), and named
-- "**timecircuits-A10001986-Vx.xxx-XXXX.bin**" for A10001986 releases, "**Time_Circuits_Display_vX.YY.bin**" for CircuitSetup releases,
+In order to update TCD's with firmware versions below 4.00, these two files are provided in the install/split/ folder and named
+- "**timecircuits-FW-Vx.xxx-XXXX.bin**" for A10001986 releases, "**Time_Circuits_Display_FW_vX.YY.bin**" for CircuitSetup releases,
 - "**TCDA-TWxx.bin**" for A10001986 releases, "**TCDA.bin**" for CircuitSetup releases.
 
 > [!IMPORTANT]
 > Do not install "A-Car" and/or "GTE" labeled versions on standard versions of the TCD, those are for modified/different hardware! Unless you know for a fact that you have "A-Car" displays or a "GTE" keypad, you need the "standard" firmware file.
-
-> [!TIP]
-> &#127381; If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
 
 ### Main firmware
 
@@ -2026,12 +2021,7 @@ To update the main firmware of your TCD,
 - select the downloaded main firmware file in the _top_ file selector, and
 - click on *Update*. 
 
-<details>
-<summary>Installing on a fresh ESP32...</summary>
-If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Time-Circuits-Display/blob/main/timecircuits-A10001986/timecircuits-A10001986.ino">timecircuits-A10001986.ino</a> for detailed build and upload information.
-</details>
-
-### Sound-pack installation
+### Sound-pack
 
 After updating the main firmware, there will be a notification on the Web Portal (and the TCD will display "PLEASE INSTALL SOUND PACK" during boot) when/if the sound-pack also needs to be updated. 
 
@@ -2042,20 +2032,6 @@ To update the sound-pack of your TCD,
 - click on "Update & Upload",
 - select the TCDA-xxxx.bin file in the _top_ file selector, and
 - click on *Upload*. 
-
-<details>
-<summary>Alternative way</summary>
-<br>
-Alternatively, you can install the sound-pack the following way:
-<ul>
-<li>Using a computer, copy "TCDA-TWxx.bin" to a FAT32 formatted SD card and rename it to "TCDA.bin"</li>
-<li>power down the TCD,</li>
-<li>insert this SD card into the slot and</li>
-<li>power up the TCD; the sound-pack will be installed automatically.</li>
-</ul>
-  
-<i>Since version 3.23, a considerable part of the sound-pack is installed on the SD card itself. As a result, to enjoy all provided sound effects, the SD card has to remain in the slot.</i>
-</details>
 -->
 
 ---
