@@ -38,7 +38,7 @@ Features include
   - ["Time-cycling"](#time-cycling): Movie-accurate time travel times displayed in *destination time* and *last time departed* displays, and cycled in configurable interval
   - [Exhibition mode](#exhibition-mode): Show a fixed time in *Present Time* display instead of a running clock. Helpful for filming or museums.
 - Network capabilities:
-  - Advanced network-accessible [Web Portal](#the-web-portal) for setup (http://timecircuits.local)
+  - Advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://timecircuits.local)
   - [Wireless communication](#connecting-props-wirelessly-bttf-network-bttfn) with compatible props such as CircuitSetup's [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-kit/) and [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), as well as the [Dash Gauges](https://circuitsetup.us/product/delorean-time-machine-dash-gauge-control-board/), [VSR](https://vsr.out-a-ti.me) and modified [Futaba Remote Control](https://circuitsetup.us/product/futaba-remote-stanley-display-wireless-control-kit/), for synchronized Time Travel sequences, replaying movie scenes, mutual remote control, and more. No need for even more wires in your Delorean.
   - [Home Assistant](#home-assistant--mqtt) (MQTT) support for sending and displaying messages, remote controlling and more.
   - Easy [firmware updates](#firmware-installation--firmware-update) over-the-air. No need to send in stuff for firmware updates, it's the 2020s after all.
@@ -60,6 +60,15 @@ Features include
 >[The A10001986 repository](https://tcd.out-a%2dti.me) is the upstream source for CircuitSetup's firmware releases. The [A10001986 edition](https://tcd.out%2da-ti.me) uses a slightly different sound-pack compared to the CircuitSetup edition, otherwise there are no differences between A10001986 and CircuitSetup releases of the same version.
 
 For information on updating the firmware of your TCD, see [here](#firmware-installation--firmware-update).
+
+<!--
+#### What's new in version 4.01?
+- A new feature of the Web Portal named "Dash Board" for remote controlling the TCD is introduced.
+- The TCD, together with other BTTFN-props, can play "Dialogs". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820.
+- You can have a personalized intro upon startup
+- Keypad commands 111-117 do no longer toggle the respective mode but instead always enable it. 110 resets the display mode to default.
+- Minor code enhancements and fixes: Display of snooze time when alarm is silenced through ENTER; restore correct GPS nav display mode after reboot; etc)
+-->
 
 #### What's new in version 4.00?
 
@@ -101,6 +110,11 @@ Setting actual time:
 - If the TCD is going to be connected to a WiFi network with internet access as described below, it will receive time information through NTP (network time protocol). No user interaction is required.
 - Otherwise please set your local time through the [keypad menu](#how-to-set-the-real-time-clock-rtc).
 
+<!--
+#### Firmware Update
+
+If your factory-fresh TCD came without an SD card, the next step is to update the firmware. The reason for this is that the provided sounds do not entirely fit into the device's flash memory and parts of it need to be installed on your SD card. Please see [here](#) for instructions.
+-->
 #### Sound-pack re-installation
 
 If your factory-fresh TCD came without an SD card, the next step is to re-install the sound-pack. The reason for this is that the sound-pack does not entirely fit into the device's flash memory and parts of it need to be installed on your SD card. Please see [here](#sound-pack-installation) for instructions.
