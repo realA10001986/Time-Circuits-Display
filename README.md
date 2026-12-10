@@ -1780,30 +1780,6 @@ Check this if you want to use a fake power switch. See [here](#fake-power-switch
 
 Type of [speedo](#speedometer) display. Apart from [CircuitSetups's own](https://circuitsetup.us/product/delorean-time-machine-speedometer-pcb/?v=fa868488740a), several other types are also supported, mostly Adafruit or Seeed/Grove LED segment displays. For 4-digit-displays there are options to display speed left- or right-aligned. Two special options for Adafruit 828 and 1911 are at the end of the list; use these if you connect only one 2-digit-tube to the respective i2c backpack.
 
-##### &#9193; Speedo brightness
-
-Brightness of speedo display when displaying speed.
-
-##### &#9193; Switch speedo off when idle
-
-If this is checked, the Speedo is switched off when idle, i.e. when no time travel takes place, no speed from GPS or a rotary encoder and no temperature are available. If unchecked, the speedo shows a speed of zero in those situations. 
-
-##### &#9193; Real-life acceleration figures
-
-This option selects the acceleration times for the time travel sequence.
-
-If this option is checked, real-life figures are used. If unchecked, movie-like times apply.
-
-If you are using your TCD together with a Futaba Remote Control prop, leave this unchecked.
-
-"Movie-like" was created by measuring the times between each mph on the Remote Control shown in the very first time travel scene in part 1. Steps not shown were interpolated based on the real-life acceleration curve. The duration of the entire scene was not taken into account as it would result in a 0-88mph time of either 11 seconds (counting from releasing the brake) or 36 seconds (counting from pushing up the throttle stick on the remote), which both do not match the mph-increment-timings at all.
-
-##### &#9193; Factor for Real-life figures
-
-Since the DMC-12 wasn't the world's fastest car, its real-life acceleration might soon cause boredom if played in real-time as part of the time travel sequence with a Speedo. This factor speeds up the acceleration. For instance, a factor of 2.0 means "twice as fast as the real car".
-
-This setting has no effect if the **_Real-life acceleration figures_** option is unchecked.
-
 ##### &#9193; Speedo display like in part 3
 
 If this is unchecked, speed is displayed like in parts 1 and 2: Single digit speeds below 10, and a dot. This is the default.
@@ -1824,9 +1800,37 @@ The CircuitSetup speedo features a third digit behind the gaffer tape. This digi
 
 The A-Car, shown very briefly in part 1 of the series when Doc sends Einstein a minute into the future, had a speedo displaying "0.0". Check this option to display a "0" after the dot using the hidden digit. Please note that only "0" is ever displayed, fractions are not supported.
 
-##### &#9193; Display temperature
+##### &#9193; Speedo brightness
 
-Selects whether temperature as received from a suitable sensor is displayed on the speedo, when it is idle (i.e. no time travel is in progress, and no speed from GPS or rotary encoder is to be displayed).
+Brightness of speedo display when displaying speed.
+
+##### &#9193; Real-life acceleration figures
+
+This option selects the acceleration times for the time travel sequence.
+
+If this option is checked, real-life figures are used. If unchecked, movie-like times apply.
+
+If you are using your TCD together with a Futaba Remote Control prop, leave this unchecked.
+
+"Movie-like" was created by measuring the times between each mph on the Remote Control shown in the very first time travel scene in part 1. Steps not shown were interpolated based on the real-life acceleration curve. The duration of the entire scene was not taken into account as it would result in a 0-88mph time of either 11 seconds (counting from releasing the brake) or 36 seconds (counting from pushing up the throttle stick on the remote), which both do not match the mph-increment-timings at all.
+
+##### &#9193; Factor for Real-life figures
+
+Since the DMC-12 wasn't the world's fastest car, its real-life acceleration might soon cause boredom if played in real-time as part of the time travel sequence with a Speedo. This factor speeds up the acceleration. For instance, a factor of 2.0 means "twice as fast as the real car".
+
+This setting has no effect if the **_Real-life acceleration figures_** option is unchecked.
+
+##### &#9193; Switch speedo off when idle
+
+If this is checked, the Speedo is switched off when idle, i.e. when no time travel takes place, no speed from GPS or a rotary encoder and no temperature are available. If unchecked, the speedo shows a speed of zero in those situations.
+
+This option has no effect if **_Display temperature when idle_** is checked and a temperature sensor is present.
+
+##### &#9193; Display temperature when idle
+
+Selects whether temperature as received from a suitable sensor is displayed on the speedo, when it is idle (i.e. no time travel is in progress, and no speed from GPS or rotary encoder is to be displayed). 
+
+If this option is checked and a temperature sensor is present, the option **_Switch speedo off when idle_** has no effect.
 
 ##### &#9193; Temperature brightness
 
