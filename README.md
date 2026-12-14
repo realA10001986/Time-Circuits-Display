@@ -252,7 +252,7 @@ In World Clock (WC) mode, the red and yellow displays show not some stale times,
 |:--:|
 | *World Clock mode* |
 
-WC mode is toggled through keypad command ```112```. To return to the default display mode, enter keypad command ```110```.
+WC mode is enabled through keypad command ```112```. To return to the default display mode, enter keypad command ```110```.
 
 For logical reasons, WC mode will be automatically disabled in some situations:
 
@@ -267,21 +267,13 @@ In this mode, which is a hybrid of [Room Condition (RC) mode](#room-condition-mo
 |:--:|
 | *WC/RC hybrid mode* |
 
-To toggle WC/RC hybrid mode, enter keypad command ```113```. To return to the default display mode, enter keypad command ```110```.
+To enable WC/RC hybrid mode, enter keypad command ```113```. To return to the default display mode, enter keypad command ```110```.
 
 ### Minimal mode
 
 In "Minimal" mode, the *Present Time* display shows the weekday instead of the year, the other displays are switched off. To enable this mode, enter keypad command ```117```. To return to the default display mode, enter keypad command ```110```.
 
 Minimal mode is disabled automatically under the same conditions as World Clock mode.
-
-### Exhibition mode
-
-In this mode, the TCD shows a fixed, pre-programmed time in the *Present Time* display. Also, after a time travel, the *Present Time* display will stay fixed at the time you travelled to. This is useful for exhibitions or for filming.
-
-To enable this mode, enter keypad command ```999```. A default fixed date/time will be displayed. To change this date/time, type ```99mmddyyyyhhMM``` followed by ```ENTER```. Keypad command ```999``` takes you back to normal mode.
-
-Not strictly part of Exhibition mode, but related: If you want your TCD to display specific times in the *Destination Time* and/or *Last Time Departed* displays, you can program those times through keypad commands ```91mmddyyyyhhMM``` / ```92mmddyyyyhhMM``` or the [keypad menu](#how-to-program-datestimes-for-the-destination-and-last-time-departed-displays). To quickly reset the displays to your pre-programmed times (such as after a time travel, during which they were replaced by other dates/times), enter keypad command ```998```.
 
 ## Time travel
 
@@ -308,6 +300,14 @@ If time travels are non-persistent
 If you want your device to display exactly the same after a power loss, choose persistent (and disable [Time-cycling](#time-cycling)). 
 
 >[Time-cycling](#time-cycling), if enabled, will force the device to cycle through the list of pre-programmed times, regardless of your time travel persistence setting. Time-Cycling does, however, not overwrite saved times, only displayed times.
+
+## Exhibition mode
+
+In Exhibition mode, the TCD shows a fixed, pre-programmed time in the *Present Time* display. Also, after a time travel, the *Present Time* display will stay fixed at the time you travelled to. This is useful for exhibitions or for filming.
+
+To enable this mode, enter keypad command ```999```. A default fixed date/time will be displayed. To change this date/time, type ```99mmddyyyyhhMM``` followed by ```ENTER```. Keypad command ```999``` takes you back to normal mode.
+
+Not strictly part of Exhibition mode, but related: If you want your TCD to display specific times in the *Destination Time* and/or *Last Time Departed* displays, you can program those times through keypad commands ```91mmddyyyyhhMM``` / ```92mmddyyyyhhMM``` or the [keypad menu](#how-to-program-datestimes-for-the-destination-and-last-time-departed-displays). To quickly reset the displays to your pre-programmed times (such as after a time travel, during which they were replaced by other dates/times), enter keypad command ```998```.
 
 ## Beep on the second
 
