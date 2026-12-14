@@ -1425,7 +1425,9 @@ If your configured WiFi network was not available when the TCD was trying to con
 
 ## Firmware Installation / Firmware Update
 
-<!--First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Time-Circuits-Display/releases/latest) as an "Asset" and named 
+<!--The firmware update process consists of uploading a file through the Web Portal. 
+
+First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Time-Circuits-Display/releases/latest) as an "Asset" and named 
 - "**timecircuits-Vx.xxx-XXXX.bin**" for A10001986 releases, 
 - "**Time_Circuits_Display_vX.YY.bin**" for CircuitSetup releases.
 
@@ -1480,7 +1482,7 @@ To update the sound-pack of your TCD,
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the TCDA-xxxx.bin file in the _top_ file selector, and
-- click on *Upload*. 
+- click on *Update*. 
 
 <details>
 <summary>Alternative way</summary>
@@ -2071,7 +2073,7 @@ To update the sound-pack of your TCD,
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the TCDA-xxxx.bin file in the _top_ file selector, and
-- click on *Upload*. 
+- click on *Update*. 
 -->
 
 ---
