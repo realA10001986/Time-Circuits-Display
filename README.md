@@ -2058,7 +2058,7 @@ The reason for this is in 99.9% of cases a problem with i2c cabling connecting y
 
 <details>
   <summary>Sound from SD is played too slowly, is garbled or stutters</summary>
-This is a sign of a damaged SD card. SD cards also have a limited "data retention period", meaning they tend to forget their data over time. Without power, this can happen in one year in case of cheap cards.
+This is a sign of a damaged SD card. SD cards also have a limited "data retention period", meaning they forget their data over time. In bad cases (cheap cards) this can already happen after only 12 months if the card isn't powered on a regular basis.
 </details>
 
 List will be extended when problems are reported.
