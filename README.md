@@ -115,7 +115,7 @@ Setting actual time:
 
 If your factory-fresh TCD came without an SD card, the next step is to update the TCD's firmware. This step is required because the firmware contains audio data that does not fit entirely into the TCD's built-in flash memory and needs to be installed on the SD card.
 
-The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#) for instructions.
+The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#firmware-installation--firmware-update) for instructions.
 -->
 #### Sound-pack re-installation
 
@@ -523,7 +523,26 @@ See [here](#keypad-reference) for a list of controls of the music player.
 
 While the music player is playing music, most sound effects are disabled/muted, such as keypad sounds, sound-on-the-hour, sounds for switching on/off the alarm and night-mode. Initiating a time travel stops the music player, as does activating the keypad menu. The alarm, the reminder and the count-down timer will sound as usual and stop the music player.
 
-### Keypad reference
+<!--
+## Dialogs
+
+As a pure fun feature, the TCD can orchestrate and play "Dialogs". Dialogs are short audio clips which are played through the TCD and a selection of BTTFN-connected props. As of firmware 4.01, four dialogs are available. They are started through keypad commands ```700```-```703```. Dialogs vary in number of required props. If Doc tells you that your time travel circuity is incomplete, there are not enough props connected for the selected dialog.
+
+Note that playing dialogs requires all props to be updated to the most current firmware (which is, as of this writing, 4.01 for the TCD, and 2.01 for all other props.)
+
+## The Dash Board
+
+The Dash Board is a page on the Web Portal that allows controlling many of the TCD's features, such as triggering a Time Travel, selecting the display mode, controlling the "beep", and more. 
+
+...Pic...
+
+Remarks:
+- A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
+- If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
+- Fake Power Control: In order to control fake power through the Dash Board, you first need to click "Take over" to transfer control over fake power to the Dash Board. Afterwards, "on" and "off" will switch fake power on or off. "Release" releases fake power control to the previous authority, such as a TFC switch. Note that the Dash Board is on the same authority level as MQTT; when the Dash Board has fake power control, so does MQTT, and vice versa. A Futaba Remote, when taking control over fake power, will overrule the Dash Board.
+
+-->
+## Keypad reference
 
 In the following, "pressing" means briefly pressing a key, "holding" means keeping the key pressed for 2 seconds or longer.
 
