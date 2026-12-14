@@ -1391,7 +1391,7 @@ Please refer to the other props' documentation, chapter "Car Setup", for details
 
 #### Performing Firmware Updates
 
-1. Download the firmware binaries and sound-packs for all props to be updated to your notebook/handheld. If you want to update __several props at a time__, download the current files for all props from [one place](https://all.out-a-ti.me). For individual updates, go the the Release pages for each prop and download the .bin files under "Assets": http://tcdr.out-a-ti.me, http://fcr.out-a-ti.me, http://sidr.out-a-ti.me, http://dgr.out-a-ti.me, http://vsrr.out-a-ti.me, http://remoter.out-a-ti.me
+1. Download the firmware binaries and sound-packs <!-- -->for all props to be updated to your notebook/handheld. If you want to update __several props at a time__, download the current files for all props from [one place](https://all.out-a-ti.me). For individual updates, go the the Release pages for each prop and download the .bin files under "Assets": http://tcdr.out-a-ti.me, http://fcr.out-a-ti.me, http://sidr.out-a-ti.me, http://dgr.out-a-ti.me, http://vsrr.out-a-ti.me, http://remoter.out-a-ti.me
 2. Connect said notebook/handheld to WiFi network "TCD-AP".
 3. Navigate your browser to the prop's Web Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
 4. Perform firmware update procedure. Repeat steps 2-4 for installing the sound-pack, if a new version is available.
@@ -1427,26 +1427,23 @@ If your configured WiFi network was not available when the TCD was trying to con
 
 ## Firmware Installation / Firmware Update
 
-<!--The firmware update process consists of uploading a file through the Web Portal. 
+<!--The firmware update process consists of uploading a file through the Web Portal. The following instructions apply if your TCD is running 4.00 or later. If your current firmware version is below 4.00, please see [here]() on update instructions.
 
 First, download the firmware file. It is contained in every [Release package](https://github.com/realA10001986/Time-Circuits-Display/releases/latest) as an "Asset" and named 
 - "**timecircuits-Vx.xxx-XXXX.bin**" for A10001986 releases, 
 - "**Time_Circuits_Display_vX.YY.bin**" for CircuitSetup releases.
 
 > [!TIP]
-> &#127381; If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
+> If you want to update several props at a time, you can download all current firmwares from one place: https://all.out-a-ti.me
 
 > [!IMPORTANT]
 > Do not install "A-Car" and/or "GTE" labeled versions on standard versions of the TCD, those are for modified/different hardware! Unless you know for a fact that you have "A-Car" displays or a "GTE" keypad, you need the "standard" firmware file.
 
-To update the firmware of your TCD, 
+To update the firmware of your TCD
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
-
-If your current TCD firmware version is below 4.00, please see [here]() on update instructions.
-
 -->
 
 The firmware consists of two parts: The main firmware and a sound-pack.
@@ -1516,6 +1513,11 @@ To reset your TCD to factory default settings, enter keypad command ```197115935
 
 ### Main page
 
+<!--
+##### &#9193; Dash Board
+
+This enters the [Dash Board](#the-dash-board).
+-->
 ##### &#9193; WiFi Configuration
 
 This leads to the [WiFi configuration page](#wifi-configuration)
@@ -2061,16 +2063,16 @@ List will be extended when problems are reported.
 
 Prior to version 4.00, the firmware consisted of two parts: The main firmware and a sound-pack.
 
-In order to update TCD's with firmware versions below 4.00, these two files are provided in the install/split/ folder and named
+In order to update a TCD with a firmware version below 4.00, these two files are provided in the install/split/ folder and named
 - "**timecircuits-FW-Vx.xxx-XXXX.bin**" for A10001986 releases, "**Time_Circuits_Display_FW_vX.YY.bin**" for CircuitSetup releases,
-- "**TCDA-TWxx.bin**" for A10001986 releases, "**TCDA.bin**" for CircuitSetup releases.
+- "**TCDA-TWxx.bin**" for A10001986 releases, "**TCDA-CSxx.bin**" for CircuitSetup releases.
 
 > [!IMPORTANT]
 > Do not install "A-Car" and/or "GTE" labeled versions on standard versions of the TCD, those are for modified/different hardware! Unless you know for a fact that you have "A-Car" displays or a "GTE" keypad, you need the "standard" firmware file.
 
 ### Main firmware
 
-To update the main firmware of your TCD, 
+To update the main firmware of your TCD 
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the downloaded main firmware file in the _top_ file selector, and
@@ -2078,11 +2080,11 @@ To update the main firmware of your TCD,
 
 ### Sound-pack
 
-After updating the main firmware, there will be a notification on the Web Portal (and the TCD will display "PLEASE INSTALL SOUND PACK" during boot) when/if the sound-pack also needs to be updated. 
+After updating the main firmware, the sound-pack needs to be uploaded.
 
 _Installing/updating the sound-pack requires an [SD card](#initial-configuration)._
 
-To update the sound-pack of your TCD, 
+To update the sound-pack of your TCD 
 - enter the [Web Portal](#the-web-portal),
 - click on "Update & Upload",
 - select the TCDA-xxxx.bin file in the _top_ file selector, and
