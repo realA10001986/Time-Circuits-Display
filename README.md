@@ -113,7 +113,9 @@ Setting actual time:
 <!--
 #### Firmware Update
 
-If your factory-fresh TCD came without an SD card, the next step is to update the firmware. The reason for this is that the provided sounds do not entirely fit into the device's flash memory and parts of it need to be installed on your SD card. Please see [here](#) for instructions.
+If your factory-fresh TCD came without an SD card, the next step is to update the TCD's firmware. This step is required because the firmware contains audio data that does not fit entirely into the TCD's built-in flash memory and needs to be installed on the SD card.
+
+The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#) for instructions.
 -->
 #### Sound-pack re-installation
 
@@ -160,7 +162,7 @@ After completing these steps, your TCD is ready for use; you can also continue c
 
 ## The Web Portal
 
-The "Web Portal" is the TCD's configuration website. 
+The "Web Portal" is the TCD's configuration website. <!-- It features a Dash Board for remote control and provides pages to configure your TCD. -->
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -187,11 +189,12 @@ It can be accessed as follows:
   >If connecting to http://timecircuits.local fails due to a name resolution error, you need to find out the TCD's IP address: Hold ```ENTER``` on the TCD's keypad for 2 seconds, then repeatedly  press ```8``` until "NETWORK" is shown, then press ```5```. The TCD will show its current IP address. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as shown on the display) in order to enter the Web Portal.
 </details>
 
-In the main menu, click on "Settings" or "Peripherals" to configure your TCD. 
+In the main menu, click on "Settings" or "Peripherals" to configure your TCD.
+<!-- The main menu allows accessing the Dash Board as well as four pages to configure your TCD.-->
 
 | [<img src="img/cps-frag.png">](img/cp_setup.png) |
 |:--:| 
-| *Click for full screenshot* |
+| The Web Portal's *Settings* and *Peripherls* pages |
 
 A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
@@ -280,6 +283,147 @@ To enable this mode, enter keypad command ```999```. A default fixed date/time w
 
 Not strictly part of Exhibition mode, but related: If you want your TCD to display specific times in the *Destination Time* and/or *Last Time Departed* displays, you can program those times through keypad commands ```91mmddyyyyhhMM``` / ```92mmddyyyyhhMM``` or the [keypad menu](#how-to-program-datestimes-for-the-destination-and-last-time-departed-displays). To quickly reset the displays to your pre-programmed times (such as after a time travel, during which they were replaced by other dates/times), enter keypad command ```998```.
 
+## Time travel
+
+To travel through time, hold ```0``` for 2 seconds (or use an [external trigger](#external-time-travel-trigger)). The *destination time*, as shown in the red display, will be your new *present time*, the old *present time* will be the *last time departed*. The new *present time* will continue to run like a normal clock.
+
+Before triggering the time travel, you can also first quickly set a new destination time by entering a date on the keypad: ```mmddyyyy```, ```mmddyyyyhhMM``` or ```hhMM```, then press ```ENTER```. While typing, there is no visual feedback, but the date is then shown on the *destination time* display after pressing ```ENTER```.
+
+To travel back to actual present time, hold ```9``` for 2 seconds.
+
+### Persistent / Non-persistent time travels
+
+On the Web Portal's "Settings" page, there is an option item named **_Make time travel persistent_**. The default is off. 
+
+If time travels are persistent
+- any *destination time* entered (by typing ```mmddyyyyhhMM```/```mmddyyyy```/```hhMM```) is immediately saved and retrieved upon power-up/reboot.
+- *last time departed* is saved when changed during a time travel and retrieved upon power-up/reboot.
+- *present time*, be it actual present time or "fake" after time traveling, will continue to run while the device is not powered, as long as its battery lasts, and displayed on power-up/reboot.
+
+If time travels are non-persistent
+- *destination time* is not saved,
+- a *last time departed* is not saved,
+- *present time* is always reset to actual present time upon power-up/reboot.
+
+If you want your device to display exactly the same after a power loss, choose persistent (and disable [Time-cycling](#time-cycling)). 
+
+>[Time-cycling](#time-cycling), if enabled, will force the device to cycle through the list of pre-programmed times, regardless of your time travel persistence setting. Time-Cycling does, however, not overwrite saved times, only displayed times.
+
+## Beep on the second
+
+In the movies, the Time Circuits emit a "beep" sound every second, which is only really audible in the scene in which Doc explains to Marty how the time machine works. The firmware supports that beep, too.
+
+The beep can be permanently disabled, permanently enabled, or enabled for 30 or 60 seconds
+- after a destination time is entered (and ```ENTER``` is pressed),
+- upon triggering a time travel,
+- after switching on the TCD (real power-up or fake power-up),
+- after changing "speed" using a [Rotary Encoder](#rotary-encoder).
+
+The different modes are selected through keypad commands ```20``` (disabled), ```21``` (enabled), ```22``` (enabled for 30 secs) or ```23``` (enabled for 60 secs).
+
+The beep volume level can be selected relative to general volume, in four steps (keypad commands ```30```-```33```). _Relative to general volume_ means that the beep volume is a percentage of general volume, and as a result, the lower your general volume, the less of a difference will be between the relative beep levels.
+
+For technical reasons, the beep is suppressed whenever other sounds are played-back.
+
+## Marty's time announcement
+
+When you press ```ENTER``` without a command, the TCD, or rather "Marty McFly", will tell you the time out loud.
+
+Furthermore, a default "sound on the hour" can be enabled in the Web Portal, which consists of the clock tower bell and a time announcement from "Marty McFly".
+
+## Night mode
+
+In night-mode, by default, the *destination time* and *last time departed* displays are switched off, the *present time* display is dimmed to a minimum, and the volume of sound playback is reduced (except the alarm). Apart from considerably increasing the displays' lifetime, night-mode reduces the power consumption of the device from around 4.5W to around 2.5W.
+
+You can configure the displays' behavior in night-mode in the Web Portal: They can individually be dimmed or switched off in night-mode.
+
+#### Manually switching to night-mode
+
+To toggle night-mode on/off manually, hold ```4```.
+
+#### Scheduled night-mode
+
+In the Web Portal, a schedule for night-mode can be programmed. You can choose from various time-schedule presets or set up a daily schedule with your preferred start and end hours.
+
+The presets are for typical home, office and shop setups, and they assume the TCD to be in use (ie night-mode off) at the following times:
+- Home: Mon-Thu 5pm-11pm, Fri 1pm-1am, Sat 9am-1am, Sun 9am-11pm
+- Office (1): Mon-Fri 9am-5pm
+- Office (2): Mon-Thu 7am-5pm, Fri 7am-2pm
+- Shop: Mon-Wed 8am-8pm, Thu-Fri 8am-9pm, Sat 8am-5pm
+- Night Owl (aka "Mancave"): Sun-Thu 8pm-1am, Fri/Sat 8pm-4am
+
+The *daily* schedule works by entering start and end in the text fields below. The TCD will go into night-mode at the defined start hour (xx:00), and return to normal operation at the end hour (yy:00). 
+
+Night mode schedules are always based on actual local present time.
+
+#### Sensor-controlled night-mode
+
+You can also connect a light sensor to your TCD for night-mode switching: When the sensor reports a lux level below or equal the threshold set in the Web Portal, the TCD will go into night-mode.
+
+If both a schedule and the light sensor are enabled, the sensor will overrule the schedule only in non-night-mode hours; ie it will never switch off night-mode when night-mode is active according to the schedule.
+
+Switching on/off night-mode manually deactivates any schedule and the light sensor for 30 minutes. Afterwards, a programmed schedule and/or the light sensor will overrule the manual setting.
+
+To use a light sensor, check the option _Use light sensor_ in the Web Portal. You can observe the measured lux level through the [keypad menu](#how-to-view-sensor-info) to find out about the right lux threshold for your environment.
+
+For information on supported sensor models/types and configuration, see [here](AddOns.md#light-sensor).
+
+## Alarm
+
+The alarm function works like any common alarm clock: An alarm sounds at a pre-programmed time.
+
+The alarm can be programmed through the [keypad menu](#how-to-set-up-the-alarm) or quickly through keypad command ```11hhMM``` (hh=hour, 00-23; MM=minute, 00-59). Weekday selection must be done through the [keypad menu](#how-to-set-up-the-alarm).
+
+Holding ```1``` enables and disables the alarm; the state is shown by the dot in the present time's minute field. Keypad command ```11``` shows the currently programmed alarm time and weekdays.
+
+As regards the alarm event itself, the alarm function knows two modes of operation: Legacy and Extended.
+
+Legacy means a simple one-time alarm sound at the programmed time. The default alarm plays for 5 seconds; if [substituted](#sound-substitution), the provided file is played once until its end.
+
+#### Extended Alarm 
+
+In extended mode, the alarm sounds for two minutes, and can be stopped by pressing or holding ```ENTER``` while the alarm sound plays.
+
+If Snooze is enabled in the Web Portal, 
+- (briefly) pressing ```ENTER``` while the alarm sounds starts Snooze: The alarm will be silenced and repeat after the configured "Snooze Time".
+- hold ```ENTER``` for 2 seconds while the alarm sounds to stop the alarm.
+
+If Auto-Snooze is enabled, and the user does not react to the alarm with the ```ENTER``` button, the alarm will be silenced after two minutes and automatically repeat after the configured "Snooze Time".
+
+While on snooze, the _Present time_'s minute's dot blinks and the alarm can be canceled by keypad command ```12```.
+
+Alarms can also be stopped or put into snooze through [Home Assistant](#home-assistant--mqtt) (```ALARM_STOP```, ```ALARM_SNOOZE```).
+
+A [substitution](#sound-substitution) alarm sound file will be played once. If it is considerably shorter than two minutes, it can be "looped". However, it is stopped after two minutes.
+
+### Other means
+
+An alarm can also be signaled through the [TT-OUT pin](#-signals-alarm) to third party props, as well as wirelessly through [BTTFN](#connecting-props-wirelessly-bttf-network-bttfn) and [Home Assistant](#home-assistant--mqtt). Only the original alarm is transmitted, not repeated alarms resulting from Snooze.
+
+## Count-down timer
+
+The firmware features a simple count-down timer. This timer can count down from max 99 minutes and plays a sound upon expiration.
+
+- To set the timer to MM minutes, type ```44MM``` and press ```ENTER```. A single-digit number of minutes must be preceded by 0.
+- To cancel a running timer, enter keypad command ```440```.
+- The check the remaining time, enter keypad command ```44```.
+
+## Yearly/monthly reminder
+
+A reminder is yearly or monthly alarm.
+
+To program a yearly reminder, enter ```77mmddhhMM``` and press ```ENTER```. For example: ```7705150900``` sets the reminder to May 15, 9am. Now a reminder sound will play every year on May 15 at 9am.
+
+To program a monthly reminder, enter ```7700ddhhMM``` and press ```ENTER```. For example: ```7700152300``` sets the reminder to the 15th of each month, at 11pm.
+
+You can also leave out the hhMM part; in that case the time remains unchanged from a previous setting, unless both hour and minute were 0 (zero), in which case the reminder time is set to 9am.
+
+_All fields consist of two digits, and hours are entered in 24-hour notation._
+
+Keypad command ```77``` displays the programmed reminder, ```770``` deletes it, and ```777``` displays the days/hours/minutes until the next reminder.
+
+At the time the reminder is due, the TCD plays a sound. If a file named "reminder.mp3" is on your SD card, this will be played instead of the default sound.
+
 ### Audio Output
 
 Control boards 1.4.5 and later have two ways of audio output:
@@ -299,6 +443,85 @@ All sounds, which are supposed to be emitted by the TCD itself, are always playe
 Keypad command ```350``` disables line-out output. 
 
 The chosen line-out setting is persistent over reboots.
+
+## Sound Customization
+
+### Sound substitution
+
+The TCD's built-in sound effects can be substituted by your own sound files stored on the SD card.
+
+Your replacements need to be put in the root (top-most) directory of the SD card, be in mp3 format (128kbps max) and named as follows:
+- "alarm.mp3": Played when the alarm sounds.
+- "alarmon.mp3": Played when enabling the alarm,
+- "alarmoff.mp3": Played when disabling the alarm,
+- "nmon.mp3": Played when manually enabling night mode,
+- "nmoff.mp3": Played when manually disabling night mode,
+- "reminder.mp3": Played when the reminder is due.
+- "timer.mp3": Played when the count-down timer expires.
+- "ping.mp3": Played when re-connecting/re-enabling WiFi by holding ```7``` on the keypad.
+- "remoteon.mp3" / "remoteoff.mp3": Those are played back if a [Futaba remote control](#futaba-remote-control) takes over speed-control or relinquishes it, respectively. Those sounds are played through [line-out](#audio-output), if enabled.
+
+The following sounds are time-sync'd to display action. If you decide to substitute these with your own, be prepared to lose synchronicity:
+- "enter.mp3": Played when a date was entered and ```ENTER``` was pressed.
+- "baddate.mp3": Played when a bad (too short or too long) date was entered and ```ENTER``` was pressed.
+- "intro.mp3": Played during the power-up intro.
+- "travelstart.mp3": Played when a time travel starts (including "acceleration").
+- "travelstart2.mp3": Played when a time travel starts (without "acceleration").
+- "timetravel.mp3": Played when re-entry of a time travel takes place.
+- "shutdown.mp3": Played when the device is fake "powered down".
+- "startup.mp3": Played when the TCD is starting up.
+
+### Additional Custom Sounds
+
+The firmware supports some additional, user-provided sound effects, which it will load from the SD card. If the respective file is present, it will be used. If that file is absent, no sound will be played.
+
+- "ttaccel.mp3": Will be played immediately upon triggering a time travel when a speedo is connected, during the acceleration phase (ie while the speedo counts up to 88). This sound is then interrupted by the usual time travel sound. You can use, for instance, the sound of a car accelerating for this. This sound is played through [line-out](#audio-output), if enabled.
+- "ttcancel.mp3": Will be played when a time travel acceleration phase is canceled by hitting the brake on the [Remote](#futaba-remote-control). This sound is played through [line-out](#audio-output), if enabled.
+- "hour.mp3": Will be played every hour, on the hour. If this file is present, it will be played [instead of the default](#-play-default-sound-on-the-hour). This feature is disabled in night mode.
+- "hour-xx.mp3", xx being 00 through 23: Sounds-on-the-hour for specific hours that will be played instead of "hour.mp3". If a sound for a specific hour is not present, "hour.mp3" will be played, if that one exists, otherwise the default (if enabled in the Web Portal). This feature is disabled in night mode.
+- "key1.mp3" - "key9.mp3": Will be played on a ```50x``` keypad command (x=1-9); additionally, "key3.mp3"/"key6.mp3" will be played when holding the ```3```/```6``` key for 2 seconds. Those sounds are played through [line-out](#audio-output), if enabled.
+- "ha-alert.mp3"/"ha-alart-p.mp3"/"ha-alart-l.mp3": Will be played when a [HA/MQTT message](#display-messages) is received.
+
+Those files are not provided here. You can use any mp3, with a bitrate of 128kpbs or less. Examples are in the install/alt_sound folder.
+
+### Installing Custom & Replacement Audio Files
+
+Replacements and custom sounds can either be uploaded through the Web Portal or copied to the SD card’s root folder using a computer.
+
+On the Web Portal's main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "Upload". The firmware will store the uploaded mp3 files on the SD card.
+
+In order to delete a file from the SD card, upload a file whose name is prefixed with "delete-". For example: To delete "ttaccel.mp3" from the SD card, upload a file named "delete-ttaccel.mp3"; the file's contents does not matter, so it's easiest to use a newly created empty file. The firmware detects the "delete-" part and, instead of storing the uploaded file, it throws it away and deletes "ttaccel.mp3" from the SD card.
+
+For technical reasons, the TCD must reboot after mp3 files are uploaded in this way.
+
+The maximum bitrate for mp3 files is 128kbps. 
+
+The uploaded files are stored to the root folder of the SD card, so this way of uploading cannot be used to upload music files for the Music Player. 
+
+## The Music Player
+
+The firmware contains a simple music player to play mp3 files located on the SD card. 
+
+> [!NOTE]
+> The maximum mp3 bitrate is __128kpbs__. The free [Adapter&#10548;](https://macroplant.com/adapter/audio-converter) tool can re-encode your mp3 files in batches.
+
+To be recognized, your mp3 files need to be organized in music folders named *music0* through *music9*. The folder number is 0 by default, i.e. the player starts searching for music in folder *music0*. This folder number can be changed in the [keypad menu](#how-to-select-the-music-folder-number).
+
+The names of the audio files must only consist of three-digit numbers, starting at 000.mp3, in consecutive order. No numbers should be left out. Each folder can hold up to 1000 files (000.mp3-999.mp3). 
+
+Since manually renaming mp3 files is somewhat cumbersome, the firmware can do this for you: Just copy your files with their original filenames to a music folder of your choice; when selecting that folder, the files will be sorted alphabetically and renamed according to the 3-digit name scheme. (If you want your tracks in a specific order, you must rename them, for instance by inserting a letter or number at the start.) The renaming process can take a while (11 minutes for 1000 files in bad cases). Mac users are advised to delete the ._ files from the SD before putting it back into the TCD as this speeds up the process. While the renaming is in progress, the TCD's display shows the number of files yet to be processed.
+
+To add files to a music folder later, just copy them to the folder and delete the corresponding cache file "musicXc" (X being the folder number) located in the top-most folder. That way that the firmware knows that something has changed and will re-examine the folder. 
+
+To start and stop music playback, hold ```5```. Holding ```2``` jumps to the previous track, holding ```8``` to the next one.
+
+By default, the tracks are played in order, starting at 000.mp3, followed by 001.mp3 and so on. By entering keypad command ```555``` you can switch to shuffle mode, in which the tracks are played in random order. Keypad command ```222``` switches back to consecutive mode. The Shuffle mode state is saved and persistent across reboots.
+
+Keypad command ```888``` re-starts the player at track 000, and ```888xxx``` (xxx = three-digit number) jumps to track #xxx.
+
+See [here](#keypad-reference) for a list of controls of the music player.
+
+While the music player is playing music, most sound effects are disabled/muted, such as keypad sounds, sound-on-the-hour, sounds for switching on/off the alarm and night-mode. Initiating a time travel stops the music player, as does activating the keypad menu. The alarm, the reminder and the count-down timer will sound as usual and stop the music player.
 
 ### Keypad reference
 
@@ -551,226 +774,6 @@ In the following, "pressing" means briefly pressing a key, "holding" means keepi
 #### Remote controlling the TCD's keypad
 
 The TCD's keypad can be remote controlled through either [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-kit/) or [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), using their respective IR remote control. In order to permit keypad remote controlling, enter keypad command ```995```. To prohibit remote controlling, enter keypad command ```994```. No further configuration is required on the TCD's side. Please see the [Flux Capacitor](https://fc.out-a-ti.me) and/or [SID](https://sid.out-a-ti.me) documentation for details. 
-
-## Time travel
-
-To travel through time, hold ```0``` for 2 seconds (or use an [external trigger](#external-time-travel-trigger)). The *destination time*, as shown in the red display, will be your new *present time*, the old *present time* will be the *last time departed*. The new *present time* will continue to run like a normal clock.
-
-Before triggering the time travel, you can also first quickly set a new destination time by entering a date on the keypad: ```mmddyyyy```, ```mmddyyyyhhMM``` or ```hhMM```, then press ```ENTER```. While typing, there is no visual feedback, but the date is then shown on the *destination time* display after pressing ```ENTER```.
-
-To travel back to actual present time, hold ```9``` for 2 seconds.
-
-### Persistent / Non-persistent time travels
-
-On the Web Portal's "Settings" page, there is an option item named **_Make time travel persistent_**. The default is off. 
-
-If time travels are persistent
-- any *destination time* entered (by typing ```mmddyyyyhhMM```/```mmddyyyy```/```hhMM```) is immediately saved and retrieved upon power-up/reboot.
-- *last time departed* is saved when changed during a time travel and retrieved upon power-up/reboot.
-- *present time*, be it actual present time or "fake" after time traveling, will continue to run while the device is not powered, as long as its battery lasts, and displayed on power-up/reboot.
-
-If time travels are non-persistent
-- *destination time* is not saved,
-- a *last time departed* is not saved,
-- *present time* is always reset to actual present time upon power-up/reboot.
-
-If you want your device to display exactly the same after a power loss, choose persistent (and disable [Time-cycling](#time-cycling)). 
-
->[Time-cycling](#time-cycling), if enabled, will force the device to cycle through the list of pre-programmed times, regardless of your time travel persistence setting. Time-Cycling does, however, not overwrite saved times, only displayed times.
-
-## Beep on the second
-
-In the movies, the Time Circuits emit a "beep" sound every second, which is only really audible in the scene in which Doc explains to Marty how the time machine works. The firmware supports that beep, too.
-
-The beep can be permanently disabled, permanently enabled, or enabled for 30 or 60 seconds
-- after a destination time is entered (and ```ENTER``` is pressed),
-- upon triggering a time travel,
-- after switching on the TCD (real power-up or fake power-up),
-- after changing "speed" using a [Rotary Encoder](#rotary-encoder).
-
-The different modes are selected through keypad commands ```20``` (disabled), ```21``` (enabled), ```22``` (enabled for 30 secs) or ```23``` (enabled for 60 secs).
-
-The beep volume level can be selected relative to general volume, in four steps (keypad commands ```30```-```33```). _Relative to general volume_ means that the beep volume is a percentage of general volume, and as a result, the lower your general volume, the less of a difference will be between the relative beep levels.
-
-For technical reasons, the beep is suppressed whenever other sounds are played-back.
-
-## Marty's time announcement
-
-When you press ```ENTER``` without a command, the TCD, or rather "Marty McFly", will tell you the time out loud.
-
-Furthermore, a default "sound on the hour" can be enabled in the Web Portal, which consists of the clock tower bell and a time announcement from "Marty McFly".
-
-## Night mode
-
-In night-mode, by default, the *destination time* and *last time departed* displays are switched off, the *present time* display is dimmed to a minimum, and the volume of sound playback is reduced (except the alarm). Apart from considerably increasing the displays' lifetime, night-mode reduces the power consumption of the device from around 4.5W to around 2.5W.
-
-You can configure the displays' behavior in night-mode in the Web Portal: They can individually be dimmed or switched off in night-mode.
-
-#### Manually switching to night-mode
-
-To toggle night-mode on/off manually, hold ```4```.
-
-#### Scheduled night-mode
-
-In the Web Portal, a schedule for night-mode can be programmed. You can choose from various time-schedule presets or set up a daily schedule with your preferred start and end hours.
-
-The presets are for typical home, office and shop setups, and they assume the TCD to be in use (ie night-mode off) at the following times:
-- Home: Mon-Thu 5pm-11pm, Fri 1pm-1am, Sat 9am-1am, Sun 9am-11pm
-- Office (1): Mon-Fri 9am-5pm
-- Office (2): Mon-Thu 7am-5pm, Fri 7am-2pm
-- Shop: Mon-Wed 8am-8pm, Thu-Fri 8am-9pm, Sat 8am-5pm
-- Night Owl (aka "Mancave"): Sun-Thu 8pm-1am, Fri/Sat 8pm-4am
-
-The *daily* schedule works by entering start and end in the text fields below. The TCD will go into night-mode at the defined start hour (xx:00), and return to normal operation at the end hour (yy:00). 
-
-Night mode schedules are always based on actual local present time.
-
-#### Sensor-controlled night-mode
-
-You can also connect a light sensor to your TCD for night-mode switching: When the sensor reports a lux level below or equal the threshold set in the Web Portal, the TCD will go into night-mode.
-
-If both a schedule and the light sensor are enabled, the sensor will overrule the schedule only in non-night-mode hours; ie it will never switch off night-mode when night-mode is active according to the schedule.
-
-Switching on/off night-mode manually deactivates any schedule and the light sensor for 30 minutes. Afterwards, a programmed schedule and/or the light sensor will overrule the manual setting.
-
-To use a light sensor, check the option _Use light sensor_ in the Web Portal. You can observe the measured lux level through the [keypad menu](#how-to-view-sensor-info) to find out about the right lux threshold for your environment.
-
-For information on supported sensor models/types and configuration, see [here](AddOns.md#light-sensor).
-
-## Alarm
-
-The alarm function works like any common alarm clock: An alarm sounds at a pre-programmed time.
-
-The alarm can be programmed through the [keypad menu](#how-to-set-up-the-alarm) or quickly through keypad command ```11hhMM``` (hh=hour, 00-23; MM=minute, 00-59). Weekday selection must be done through the [keypad menu](#how-to-set-up-the-alarm).
-
-Holding ```1``` enables and disables the alarm; the state is shown by the dot in the present time's minute field. Keypad command ```11``` shows the currently programmed alarm time and weekdays.
-
-As regards the alarm event itself, the alarm function knows two modes of operation: Legacy and Extended.
-
-Legacy means a simple one-time alarm sound at the programmed time. The default alarm plays for 5 seconds; if [substituted](#sound-substitution), the provided file is played once until its end.
-
-#### Extended Alarm 
-
-In extended mode, the alarm sounds for two minutes, and can be stopped by pressing or holding ```ENTER``` while the alarm sound plays.
-
-If Snooze is enabled in the Web Portal, 
-- (briefly) pressing ```ENTER``` while the alarm sounds starts Snooze: The alarm will be silenced and repeat after the configured "Snooze Time".
-- hold ```ENTER``` for 2 seconds while the alarm sounds to stop the alarm.
-
-If Auto-Snooze is enabled, and the user does not react to the alarm with the ```ENTER``` button, the alarm will be silenced after two minutes and automatically repeat after the configured "Snooze Time".
-
-While on snooze, the _Present time_'s minute's dot blinks and the alarm can be canceled by keypad command ```12```.
-
-Alarms can also be stopped or put into snooze through [Home Assistant](#home-assistant--mqtt) (```ALARM_STOP```, ```ALARM_SNOOZE```).
-
-A [substitution](#sound-substitution) alarm sound file will be played once. If it is considerably shorter than two minutes, it can be "looped". However, it is stopped after two minutes.
-
-### Other means
-
-An alarm can also be signaled through the [TT-OUT pin](#-signals-alarm) to third party props, as well as wirelessly through [BTTFN](#connecting-props-wirelessly-bttf-network-bttfn) and [Home Assistant](#home-assistant--mqtt). Only the original alarm is transmitted, not repeated alarms resulting from Snooze.
-
-## Count-down timer
-
-The firmware features a simple count-down timer. This timer can count down from max 99 minutes and plays a sound upon expiration.
-
-- To set the timer to MM minutes, type ```44MM``` and press ```ENTER```. A single-digit number of minutes must be preceded by 0.
-- To cancel a running timer, enter keypad command ```440```.
-- The check the remaining time, enter keypad command ```44```.
-
-## Yearly/monthly reminder
-
-A reminder is yearly or monthly alarm.
-
-To program a yearly reminder, enter ```77mmddhhMM``` and press ```ENTER```. For example: ```7705150900``` sets the reminder to May 15, 9am. Now a reminder sound will play every year on May 15 at 9am.
-
-To program a monthly reminder, enter ```7700ddhhMM``` and press ```ENTER```. For example: ```7700152300``` sets the reminder to the 15th of each month, at 11pm.
-
-You can also leave out the hhMM part; in that case the time remains unchanged from a previous setting, unless both hour and minute were 0 (zero), in which case the reminder time is set to 9am.
-
-_All fields consist of two digits, and hours are entered in 24-hour notation._
-
-Keypad command ```77``` displays the programmed reminder, ```770``` deletes it, and ```777``` displays the days/hours/minutes until the next reminder.
-
-At the time the reminder is due, the TCD plays a sound. If a file named "reminder.mp3" is on your SD card, this will be played instead of the default sound.
-
-## Sound Customization
-
-### Sound substitution
-
-The TCD's built-in sound effects can be substituted by your own sound files stored on the SD card.
-
-Your replacements need to be put in the root (top-most) directory of the SD card, be in mp3 format (128kbps max) and named as follows:
-- "alarm.mp3": Played when the alarm sounds.
-- "alarmon.mp3": Played when enabling the alarm,
-- "alarmoff.mp3": Played when disabling the alarm,
-- "nmon.mp3": Played when manually enabling night mode,
-- "nmoff.mp3": Played when manually disabling night mode,
-- "reminder.mp3": Played when the reminder is due.
-- "timer.mp3": Played when the count-down timer expires.
-- "ping.mp3": Played when re-connecting/re-enabling WiFi by holding ```7``` on the keypad.
-- "remoteon.mp3" / "remoteoff.mp3": Those are played back if a [Futaba remote control](#futaba-remote-control) takes over speed-control or relinquishes it, respectively. Those sounds are played through [line-out](#audio-output), if enabled.
-
-The following sounds are time-sync'd to display action. If you decide to substitute these with your own, be prepared to lose synchronicity:
-- "enter.mp3": Played when a date was entered and ```ENTER``` was pressed.
-- "baddate.mp3": Played when a bad (too short or too long) date was entered and ```ENTER``` was pressed.
-- "intro.mp3": Played during the power-up intro.
-- "travelstart.mp3": Played when a time travel starts (including "acceleration").
-- "travelstart2.mp3": Played when a time travel starts (without "acceleration").
-- "timetravel.mp3": Played when re-entry of a time travel takes place.
-- "shutdown.mp3": Played when the device is fake "powered down".
-- "startup.mp3": Played when the TCD is starting up.
-
-### Additional Custom Sounds
-
-The firmware supports some additional, user-provided sound effects, which it will load from the SD card. If the respective file is present, it will be used. If that file is absent, no sound will be played.
-
-- "ttaccel.mp3": Will be played immediately upon triggering a time travel when a speedo is connected, during the acceleration phase (ie while the speedo counts up to 88). This sound is then interrupted by the usual time travel sound. You can use, for instance, the sound of a car accelerating for this. This sound is played through [line-out](#audio-output), if enabled.
-- "ttcancel.mp3": Will be played when a time travel acceleration phase is canceled by hitting the brake on the [Remote](#futaba-remote-control). This sound is played through [line-out](#audio-output), if enabled.
-- "hour.mp3": Will be played every hour, on the hour. If this file is present, it will be played [instead of the default](#-play-default-sound-on-the-hour). This feature is disabled in night mode.
-- "hour-xx.mp3", xx being 00 through 23: Sounds-on-the-hour for specific hours that will be played instead of "hour.mp3". If a sound for a specific hour is not present, "hour.mp3" will be played, if that one exists, otherwise the default (if enabled in the Web Portal). This feature is disabled in night mode.
-- "key1.mp3" - "key9.mp3": Will be played on a ```50x``` keypad command (x=1-9); additionally, "key3.mp3"/"key6.mp3" will be played when holding the ```3```/```6``` key for 2 seconds. Those sounds are played through [line-out](#audio-output), if enabled.
-- "ha-alert.mp3"/"ha-alart-p.mp3"/"ha-alart-l.mp3": Will be played when a [HA/MQTT message](#display-messages) is received.
-
-Those files are not provided here. You can use any mp3, with a bitrate of 128kpbs or less. Examples are in the install/alt_sound folder.
-
-### Installing Custom & Replacement Audio Files
-
-Replacements and custom sounds can either be uploaded through the Web Portal or copied to the SD card’s root folder using a computer.
-
-On the Web Portal's main menu, click "Update & Upload". Afterwards choose one or more mp3 files to upload using the _bottom_ file selector, and click "Upload". The firmware will store the uploaded mp3 files on the SD card.
-
-In order to delete a file from the SD card, upload a file whose name is prefixed with "delete-". For example: To delete "ttaccel.mp3" from the SD card, upload a file named "delete-ttaccel.mp3"; the file's contents does not matter, so it's easiest to use a newly created empty file. The firmware detects the "delete-" part and, instead of storing the uploaded file, it throws it away and deletes "ttaccel.mp3" from the SD card.
-
-For technical reasons, the TCD must reboot after mp3 files are uploaded in this way.
-
-The maximum bitrate for mp3 files is 128kbps. 
-
-The uploaded files are stored to the root folder of the SD card, so this way of uploading cannot be used to upload music files for the Music Player. 
-
-## The Music Player
-
-The firmware contains a simple music player to play mp3 files located on the SD card. 
-
-> [!NOTE]
-> The maximum mp3 bitrate is __128kpbs__. The free [Adapter&#10548;](https://macroplant.com/adapter/audio-converter) tool can re-encode your mp3 files in batches.
-
-To be recognized, your mp3 files need to be organized in music folders named *music0* through *music9*. The folder number is 0 by default, i.e. the player starts searching for music in folder *music0*. This folder number can be changed in the [keypad menu](#how-to-select-the-music-folder-number).
-
-The names of the audio files must only consist of three-digit numbers, starting at 000.mp3, in consecutive order. No numbers should be left out. Each folder can hold up to 1000 files (000.mp3-999.mp3). 
-
-Since manually renaming mp3 files is somewhat cumbersome, the firmware can do this for you: Just copy your files with their original filenames to a music folder of your choice; when selecting that folder, the files will be sorted alphabetically and renamed according to the 3-digit name scheme. (If you want your tracks in a specific order, you must rename them, for instance by inserting a letter or number at the start.) The renaming process can take a while (11 minutes for 1000 files in bad cases). Mac users are advised to delete the ._ files from the SD before putting it back into the TCD as this speeds up the process. While the renaming is in progress, the TCD's display shows the number of files yet to be processed.
-
-To add files to a music folder later, just copy them to the folder and delete the corresponding cache file "musicXc" (X being the folder number) located in the top-most folder. That way that the firmware knows that something has changed and will re-examine the folder. 
-
-To start and stop music playback, hold ```5```. Holding ```2``` jumps to the previous track, holding ```8``` to the next one.
-
-By default, the tracks are played in order, starting at 000.mp3, followed by 001.mp3 and so on. By entering keypad command ```555``` you can switch to shuffle mode, in which the tracks are played in random order. Keypad command ```222``` switches back to consecutive mode. The Shuffle mode state is saved and persistent across reboots.
-
-Keypad command ```888``` re-starts the player at track 000, and ```888xxx``` (xxx = three-digit number) jumps to track #xxx.
-
-See [here](#keypad-reference) for a list of controls of the music player.
-
-While the music player is playing music, most sound effects are disabled/muted, such as keypad sounds, sound-on-the-hour, sounds for switching on/off the alarm and night-mode. Initiating a time travel stops the music player, as does activating the keypad menu. The alarm, the reminder and the count-down timer will sound as usual and stop the music player.
 
 ## The keypad menu
  
