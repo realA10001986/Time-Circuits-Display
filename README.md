@@ -424,7 +424,7 @@ Keypad command ```77``` displays the programmed reminder, ```770``` deletes it, 
 
 At the time the reminder is due, the TCD plays a sound. If a file named "reminder.mp3" is on your SD card, this will be played instead of the default sound.
 
-### Audio Output
+## Audio Output
 
 Control boards 1.4.5 and later have two ways of audio output:
 - built-in speaker or
