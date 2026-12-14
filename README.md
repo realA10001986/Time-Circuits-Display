@@ -2056,6 +2056,11 @@ A full list is [here](https://tz.out-a-ti.me).
 The reason for this is in 99.9% of cases a problem with i2c cabling connecting your Speedo, sensors, rotary encoders and/or GPS receivers. Use shielded cables (best: S/FTP), twisted pair, with SDA-GND, SCL-GND, 5V-GND and GND-GND pairs. Connect the shield to GND on the TCD's end (not the other!). Keep your cables away from electrical appliances and other cables. Keep your cables as short as possible. Check your connections at terminals; if using stranded wires, check that you didn't cut off strands when removing insulation, and put some solder on the strands.
 </details>
 
+<details>
+  <summary>Sound from SD is played too slowly, is garbled or stutters</summary>
+This is a sign of a damaged SD card. SD cards also have a limited "data retention period", meaning they tend to forget their data over time. Without power, this can happen in one year in case of cheap cards.
+</details>
+
 List will be extended when problems are reported.
 
 <!--
