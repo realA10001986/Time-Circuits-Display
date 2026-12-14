@@ -526,7 +526,9 @@ While the music player is playing music, most sound effects are disabled/muted, 
 <!--
 ## Dialogs
 
-As a pure fun feature, the TCD can orchestrate and play "Dialogs". Dialogs are short audio clips which are played through the TCD and a selection of BTTFN-connected props. As of firmware 4.01, four dialogs are available. They are started through keypad commands ```700```-```703```. Dialogs vary in number of required props. If Doc tells you that your time travel circuity is incomplete, there are not enough props connected for the selected dialog.
+As a pure fun feature, the TCD can orchestrate and play "Dialogs". Dialogs are short audio clips which are played through the TCD and a selection of BTTFN-connected props. SID sometimes takes part by showing a brief text message.
+
+As of firmware 4.01, four dialogs are available. They are started through keypad commands ```700```-```703```. Dialogs vary in number of required props. If Doc tells you that your time travel circuity is incomplete, there are not enough props connected for the selected dialog.
 
 Note that playing dialogs requires all props to be updated to the most current firmware (which is, as of this writing, 4.01 for the TCD, and 2.01 for all other props.)
 
