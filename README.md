@@ -86,7 +86,7 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 ## Initial Configuration
 
-**Some key features of your TCD require an SD card.** The first step is therefore to put a **good-quality** ("endurance", "industrial", "long life", ...) **microSD card into the card slot** on the back of the keypad. The SD card can, of course, carry your custom [sound](#sound-substitution) and [music](#the-music-player) files, but should otherwise be empty, and must be inserted before powering up the TCD. It is not recognized if inserted while the TCD is running. Furthermore, do not remove the SD card while the TCD is powered.
+**Some key features of your TCD require an SD card.** The first step is therefore to put a **good-quality** (MLC or SLC, "endurance", "industrial", "long life", ...) **microSD card into the card slot** on the back of the keypad. The SD card can, of course, carry your custom [sound](#sound-substitution) and [music](#the-music-player) files, but should otherwise be empty, and must be inserted before powering up the TCD. It is not recognized if inserted while the TCD is running. Furthermore, do not remove the SD card while the TCD is powered.
 
 >SD/SDHC/SDXC cards up to 32GB are supported. The card needs to be FAT32-formatted (not exFAT). Transcend, Sandisk Industrial and Ultra, Verbatim Premium and Samsung Pro Endurance SDHC cards usually work fine. Some SD cards might not be recognized due to off-specs initialization quirks. SDUC cards are not supported.
 
@@ -2058,7 +2058,7 @@ The reason for this is in 99.9% of cases a problem with i2c cabling connecting y
 
 <details>
   <summary>Sound from SD is played too slowly, is garbled or stutters</summary>
-This is a sign of a damaged SD card. SD cards also have a limited "data retention period", meaning they forget their data over time. In bad cases (cheap cards) this can already happen after only 12 months if the card isn't powered on a regular basis.
+This is a sign of a damaged SD card. SD cards also have a limited "data retention period", meaning they forget their data over time. In bad cases (cheap cards) this can already happen after only 12 months if the card isn't powered on a regular basis. Using an MLC or SLC card is recommended.
 </details>
 
 List will be extended when problems are reported.
