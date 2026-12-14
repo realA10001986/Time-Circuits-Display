@@ -1624,6 +1624,9 @@ See [here](#wifi-power-saving-features)
 ##### &#9193; Play intro
 
 Selects whether the animated intro should be played upon power-up.
+<!-- 
+
+If you put your name into the text field below, the TCD will greet you personally on power-up.-->
 
 ##### &#9193; Beep mode
 
@@ -2005,6 +2008,10 @@ The backchannel is used/required by the A10001986 [Lou's Cafe Jukebox](https://j
 
 This option selects whether HA should be in control of Fake-Power at startup or not. If this is checked, the TCD assumes HA has control of Fake-Power, overruling a ("TFC") Fake-Power switch. If this is unchecked, Fake-Power control remains with the switch (if connected), and HA can take over only after sending ```POWER_CONTROL_ON```.
 
+<!-- 
+> [!INFO]
+> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "Take Over" or "Release" on the Dash Board has the same effect as sending ```POWER_CONTROL_ON``` or ```POWER_CONTROL_OFF``` through MQTT.-->
+
 ##### &#9193; Wait for POWER_ON at startup
 
 If HA is configured to have Fake-Power control at startup (as per the option *__HA controls Fake-Power at startup__*), this option decides the state of Fake-Power at startup:
@@ -2014,6 +2021,10 @@ If this option is checked, the TCD waits for a ```POWER_ON``` command from HA/MQ
 If this option is unchecked, the TCD starts without waiting.
 
 Note: If both this and the option *__HA controls Fake-Power at startup__* are checked, the TCD will switch Fake-Power on if a connection to the broker can't be established within 45 seconds after booting. Keypad command ```996``` can be then used to switch off HA Fake-Power control.
+
+<!-- 
+> [!INFO]
+> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "ON" or "OFF" on the Dash Board has the same effect as sending ```POWER_ON``` or ```POWER_OFF``` through MQTT.-->
 
 ##### &#9193; Message/Topic for 60x
 
