@@ -194,7 +194,7 @@ In the main menu, click on "Settings" or "Peripherals" to configure your TCD.
 
 | [<img src="img/cps-frag.png">](img/cp_setup.png) |
 |:--:| 
-| The Web Portal's *Settings* and *Peripherls* pages |
+| The Web Portal's *Settings* and *Peripherals* pages |
 
 A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
