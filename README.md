@@ -1085,7 +1085,7 @@ Three different notations are supported:
 - DMS: Degrees, minutes, seconds;
 - DMD: Degrees, decimal minutes. This is the most precise one of the three.
 
-To toggle geolocation mode, enter keypad commands ```114``` (DD), ```115``` (DMS) or ```116``` (DMD). Geolocation mode is mutually exclusive to World Clock, Room Condition and Minimal mode, and disabled when a Time Travel is initiated.
+To enable geolocation mode, enter keypad commands ```114``` (DD), ```115``` (DMS) or ```116``` (DMD). Geolocation mode is mutually exclusive to World Clock, Room Condition and Minimal mode, and disabled when a Time Travel is initiated.
 
 ### GPS for speed
 
@@ -1132,7 +1132,7 @@ The firmware supports various [temperature/humidity sensors](AddOns.md#temperatu
 
 A connected sensor is auto-detected, no configuration is required. For information on supported sensor models and wiring, see [here](AddOns.md#temperaturehumidity-sensor).
 
-To toggle between normal and Room Condition mode, enter keypad command ```111```.
+To enable Room Condition mode, enter keypad command ```111```.
 
 ![rcmode](img/rcmode.jpg)
 
