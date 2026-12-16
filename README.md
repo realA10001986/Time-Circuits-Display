@@ -63,8 +63,8 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 <!--
 #### What's new in version 4.01?
-- A new feature of the Web Portal named "Dash Board" for remote controlling the TCD is introduced.
-- The TCD, together with other BTTFN-props, can play "Dialogs". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820.
+- A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the TCD is introduced.
+- The TCD, together with other BTTFN-props, can play "[Dialogs]()". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820. All BTTFN-connected props must be updated to firmware version 2.01 for this feature to work.
 - You can have a personalized intro upon startup
 - Keypad commands 111-117 do no longer toggle the respective mode but instead always enable it. 110 resets the display mode to default.
 - Minor code enhancements and fixes: Display of snooze time when alarm is silenced through ENTER; restore correct GPS nav display mode after reboot; etc)
