@@ -57,7 +57,7 @@ Features include
 - &#128007; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370;
 - _Note: Actual time travel not yet supported._
 
->[The  repository](https://tcd.out-a%2dti.me) is the upstream source for CircuitSetup's firmware releases. The [ edition](https://tcd.out%2da-ti.me) uses a slightly different sound-pack compared to the CircuitSetup edition, otherwise there are no differences between  and CircuitSetup releases of the same version.
+>[The  repository](https://tcd.out-a%2dti.me) is the upstream source for CircuitSetup's firmware releases. The [A10001986 edition](https://tcd.out%2da-ti.me) uses a slightly different sound-pack compared to the CircuitSetup edition, otherwise there are no differences between A10001986 and CircuitSetup releases of the same version.
 
 For information on updating the firmware of your TCD, see [here](#firmware-installation--firmware-update).
 
