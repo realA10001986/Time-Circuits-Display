@@ -4,6 +4,6 @@ The files in this folder are only for updating devices running a firmware versio
 - the current main firmware ("timecircuits-FW-Vx.xx-XXXX.bin");
 - the matching sound-pack ("TCDA-TWxx.bin").
 
-For installation instructions, see [here](../../README.md#appendix-b-firmware-updates-for-old-versions).
+For installation instructions, see [here](../../README.md#appendix-d-firmware-updates-for-old-versions).
 
 
