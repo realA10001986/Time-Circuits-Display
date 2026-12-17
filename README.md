@@ -2021,9 +2021,9 @@ List will be extended when problems are reported.
 
 ## Appendix D: Firmware Updates for Old Versions
 
-Prior to version 4.00, the firmware consisted of two parts: The main firmware and a sound-pack.
+Up until version 4.00, firmwares were released in two parts: The main firmware and the sound-pack.
 
-In order to update a TCD with a firmware version below 4.00, these two files are provided in the install/split/ folder and named
+In order to update a TCD with a firmware version below 4.00, use the files contained in the install/split/ folder:
 - "**timecircuits-FW-Vx.xxx-XXXX.bin**" for A10001986 releases, "**Time_Circuits_Display_FW_vX.YY.bin**" for CircuitSetup releases,
 - "**TCDA-TWxx.bin**" for A10001986 releases, "**TCDA-CSxx.bin**" for CircuitSetup releases.
 
