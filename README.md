@@ -482,7 +482,7 @@ The firmware supports some additional, user-provided sound effects, which it wil
 - "key1.mp3" - "key9.mp3": Will be played on a ```50x``` keypad command (x=1-9); additionally, "key3.mp3"/"key6.mp3" will be played when holding the ```3```/```6``` key for 2 seconds. Those sounds are played through [line-out](#audio-output), if enabled.
 - "ha-alert.mp3"/"ha-alart-p.mp3"/"ha-alart-l.mp3": Will be played when a [HA/MQTT message](#display-messages) is received.
 
-Those files are not provided here. You can use any mp3, with a bitrate of 128kpbs or less. Examples are in the install/alt_sound folder.
+Those files are not provided here. You can use any mp3, with a bitrate of 128kpbs or less. Examples are in the install/alt_sound/ folder.
 
 ### Installing Custom & Replacement Audio Files
 
