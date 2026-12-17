@@ -1391,10 +1391,10 @@ Please refer to the other props' documentation, chapter "Car Setup", for details
 
 #### Performing Firmware Updates
 
-1. Download the firmware binaries and sound-packs <!-- -->for all props to be updated to your notebook/handheld. If you want to update __several props at a time__, download the current files for all props from [one place](https://all.out-a-ti.me). For individual updates, go the the Release pages for each prop and download the .bin files under "Assets": http://tcdr.out-a-ti.me, http://fcr.out-a-ti.me, http://sidr.out-a-ti.me, http://dgr.out-a-ti.me, http://vsrr.out-a-ti.me, http://remoter.out-a-ti.me
+1. Download the firmware files for all props to be updated to your notebook/handheld. If you want to update __several props at a time__, download the current files for all props from [one place](https://all.out-a-ti.me). For individual updates, go the the Release pages for each prop and download the .bin files under "Assets": http://tcdr.out-a-ti.me, http://fcr.out-a-ti.me, http://sidr.out-a-ti.me, http://dgr.out-a-ti.me, http://vsrr.out-a-ti.me, http://remoter.out-a-ti.me
 2. Connect said notebook/handheld to WiFi network "TCD-AP".
 3. Navigate your browser to the prop's Web Portal. By default the domains are http://timecircuits.local, http://flux.local, http://sid.local, http://gauges.local, http://vsr.local, http://dtmremote.local.
-4. Perform firmware update procedure. Repeat steps 2-4 for installing the sound-pack, if a new version is available.
+4. Perform firmware update procedure.
 
 #### Time Synchonization
 
@@ -1428,7 +1428,7 @@ If your configured WiFi network was not available when the TCD was trying to con
 ## Firmware Installation / Firmware Update
 
 > [!IMPORTANT]
-> The following instructions only apply if your TCD is running firmware version 4.00 or laster. If your current firmware version is below 4.00, please see [here](#appendix-d-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
+> The following instructions only apply if your TCD is running firmware version 4.00 or later. If your current firmware version is below 4.00, please see [here](#appendix-d-firmware-updates-for-old-versions). To find out your current firmware version, look at the bottom of the Web Portal's main menu.
 
 The firmware update process consists of uploading a file through the Web Portal. 
 
