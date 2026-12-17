@@ -708,6 +708,12 @@ In the following, "pressing" means briefly pressing a key, "holding" means keepi
      <td align="left">Send pre-configured <a href="#send-messages">HA/MQTT</a> messages</td>
      <td align="left"><code>600</code> - <code>609</code>&#9166;</td>
     </tr>
+    <!--
+   <tr>
+     <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
+     <td align="left"><code>800</code> - <code>820</code>&#9166;</td>
+    </tr>
+  -->
     <tr>
      <td align="left">Set <a href="#connecting-props-by-wire">TT OUT</a> LOW / HIGH</td>
      <td align="left"><code>900</code>&#9166; / <code>901</code>&#9166;</td>
