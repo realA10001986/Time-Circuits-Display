@@ -1938,7 +1938,7 @@ If this option is checked, the TCD will send out 'enhanced' time travel messages
 If this option is unchecked, the TCD publishes ```TIMETRAVEL``` and the time until the temporal displacement sequence starts is always 5000ms.
 
 Note: If you 
-- have a GPS receiver and your speedo is configured to [display GPS speed](#-display-gps-speed),
+- have a GPS receiver and your speedo is currently [displaying GPS speed](#gps-for-speed),
 - have installed a [rotary encoder for speed](#rotary-encoder-for-speed), or
 - use a [Futaba remote control](#futaba-remote-control) to control speed on your TCD,
 
