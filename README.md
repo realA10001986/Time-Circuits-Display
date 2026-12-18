@@ -1461,12 +1461,6 @@ To update the firmware of your TCD
 If you are using a fresh ESP32, please go <a href="https://install.out-a-ti.me">here</a> and follow the instructions or - if you are a nerd and want to deal with source code, compilers'n'stuff - see <a href="https://github.com/realA10001986/Time-Circuits-Display/blob/master/timecircuits/timecircuits.ino">timecircuits.ino</a> for detailed build and upload information.
 </details>
 
-<details>
-<summary>A10001986 vs CircuitSetup</summary>
-<br>
-The A10001986 and CircuitSetup editions of the TCD firmware differ slightly in the sound-packs. To switch from one edition to the other, both main firmware and sound-pack must be (re-)installed.
-</details>
-
 ## Factory Reset
 
 To reset your TCD to factory default settings, enter keypad command ```1971159357``` twice in a row. The TCD will reboot in AP-mode.
