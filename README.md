@@ -1146,7 +1146,7 @@ To enable Room Condition mode, enter keypad command ```111```.
 
 "WC/RC hybrid mode", which is Room condition mode combined with [World Clock mode](#world-clock-mode), is described [here](#wcrc-hybrid-mode).
 
-Temperature on speedometer display: Unless you do time traveling on a regular basis, the [speedo](#speedometer) is idle most of the time in a typical home setup. To give it more of a purpose, the firmware can display ambient [temperature on the speedo](#-display-temperature) while idle. 
+Temperature on speedometer display: Unless you do time traveling on a regular basis, the [speedo](#speedometer) is idle most of the time in a typical home setup. To give it more of a purpose, the firmware can display ambient [temperature on the speedo](#-display-temperature-when-idle) while idle. 
 
 ## Controlling other props
 
