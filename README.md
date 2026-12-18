@@ -206,6 +206,8 @@ A full reference of the Web Portal is [here](#appendix-a-the-web-portal).
 
 The keypad is for programming destination times like in the movies and for controlling the TCD through commands. "Keypad commands" are numerical codes to be typed on the digit keys followed by ```ENTER```. ```ENTER``` is the button right above the "Clear" badge.
 
+The keypad's keys can be _pressed_, meaning briefly pressing a key, or _held_, meaning keeping the key pressed for 2 seconds or longer.
+
 <details>
 <summary>"REPLACE BATTERY" displayed on boot?</summary>
 If "REPLACE BATTERY" is shown upon boot, the onboard CR2032 battery is depleted and needs to be replaced. For technical reasons, "REPLACE BATTERY" will also show up the very first time you power-up the TCD *after* changing the battery. You can, of course, disregard that message at that point.
