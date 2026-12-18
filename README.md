@@ -1259,7 +1259,7 @@ The TCD can be controlled through messages sent to topic **bttf/tcd/cmd**. Suppo
 - ```ALARM_ON```: Enable the alarm
 - ```ALARM_OFF```: Disable the alarm
 - ```ALARM_STOP```: Stop on-going alarm and cancel a snoozed alarm
-- ```ALARM_SNOOZE```: Put an on-going alarm into snooze
+- ```ALARM_SNOOZE```: Put a currently sounding alarm into snooze
 - ```NIGHTMODE_ON```: Enable manual [night mode](#night-mode)
 - ```NIGHTMODE_OFF```: Disable manual [night mode](#night-mode)
 - ```MP_PLAY```: Starts the Music Player
@@ -1682,6 +1682,8 @@ This allows choosing between standard/legacy or extended [alarm function](#alarm
 
 This enables the Snooze function. If enabled, (briefly) pressing ```ENTER``` while the alarm sounds activates a repeated alarm after a selectable time period ("Snooze Time"). 
 
+A currently sounding alarm can also be put into snooze through <!--the Dash Board or-->MQTT command ```ALARM_SNOOZE```.
+
 ##### &#9193; Snooze Time
 
 This selects the time period after which an alarm is repeated when Snooze is active.
@@ -1692,7 +1694,7 @@ If this is checked, and the user does not react to an alarm by either pressing o
 
 ##### &#9193; Loop user-provided Alarm sound
 
-The alarm plays for 2 minutes. If the alarm sound is [substituted](#sound-substitution) by a user-provided mp3 file, this option allows looping it, which is useful if it is considerably shorter than two minutes. Note that you can only snooze or disable the alarm using the ```ENTER``` button while the alarm sounds. Afterwards the alarm can only be stopped through keypad command ```12``` if snooze is enabled.
+The alarm plays for 2 minutes. If the alarm sound is [substituted](#sound-substitution) by a user-provided mp3 file, this option allows looping it, which is useful if it is considerably shorter than two minutes. Note that you can only snooze or disable the alarm using the ```ENTER``` button while the alarm sounds. Afterwards the alarm can only be stopped through keypad command ```12``` <!--, the Dash Board -->or MQTT command ```ALARM_STOP``` if snooze is enabled.
 
 #### <ins>Night-mode</ins>
 
