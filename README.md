@@ -84,7 +84,7 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 - Sound-pack uploads are done through the _top_ file selector on the "Update & Upload" page, and no longer through the bottom one. The bottom one is for custom mp3 file upload only.
 - **Future firmware updates may only consist of one single file instead of "main firmware" plus "sound-pack". Firmware updates will require an SD card. In order to update to versions beyond 4.00, version 4.00 must be installed first.**
 
-## Initial Configuration
+## Initial Setup
 
 **Some key features of your TCD require an SD card.** The first step is therefore to put a **good-quality** (MLC or SLC, "endurance", "industrial", "long life", ...) **microSD card into the card slot** on the back of the keypad. The SD card can, of course, carry your custom [sound](#sound-substitution) and [music](#the-music-player) files, but should otherwise be empty, and must be inserted before powering up the TCD. It is not recognized if inserted while the TCD is running. Furthermore, do not remove the SD card while the TCD is powered.
 
@@ -1365,7 +1365,7 @@ For more information, see [here](https://remote.out-a-ti.me).
 #### General
 
 - Do not connect the props to your car's electrical system. Use a separate power supply, such as a lithium battery, with constant power output (no peaks, no degrading voltage on depletion).
-- Put good-quality ("industrial", "endurance") [microSD cards into all the props](#initial-configuration).
+- Put good-quality ("industrial", "endurance") [microSD cards into all the props](#initial-setup).
 
 #### Typical Option setting for in-car operation
 
@@ -2046,7 +2046,7 @@ To update the main firmware of your TCD
 
 After updating the main firmware, the sound-pack needs to be uploaded.
 
-_Installing/updating the sound-pack requires an [SD card](#initial-configuration)._
+_Installing/updating the sound-pack requires an [SD card](#initial-setup)._
 
 To update the sound-pack of your TCD 
 - enter the [Web Portal](#the-web-portal),
