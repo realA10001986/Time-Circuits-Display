@@ -64,7 +64,7 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 #### What's new in version 4.01?
 
-Version 4.01 will be released in the first week of January 2027.
+Version 4.01 will be released in the first week of January 2027. Installing 4.00 in the meantime is recommended to simplify the update process to 4.01.
 <!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the TCD is introduced.
 - The TCD, together with other BTTFN-props, can play "[Dialogs]()". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820. All BTTFN-connected props must be updated to firmware version 2.01 for this feature to work.
