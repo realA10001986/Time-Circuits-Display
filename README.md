@@ -276,7 +276,7 @@ To enable WC/RC hybrid mode, enter keypad command ```113```. To return to the de
 
 ### Minimal mode
 
-In "Minimal" mode, the *Present Time* display shows the weekday instead of the year, the other displays are switched off. To enable this mode, enter keypad command ```117```. To return to the default display mode, enter keypad command ```110```.
+In "Minimal" mode, the red and yellow displays are switched off and the *Present Time* display, if currently on actual present local time, shows the weekday instead of the year. To enable this mode, enter keypad command ```117```. To return to the default display mode, enter keypad command ```110```.
 
 Minimal mode is disabled automatically under the same conditions as World Clock mode.
 
