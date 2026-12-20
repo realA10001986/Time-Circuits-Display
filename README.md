@@ -586,23 +586,23 @@ In the following, "pressing" means briefly pressing a key, "holding" means keepi
      <td align="left"><code>110</code>&#9166;</td>
     </tr>
     <tr>
-     <td align="left">Toggle <a href="#room-condition-mode-temperaturehumidity-sensor">Room Condition mode</a></td>
+     <td align="left">Enable <a href="#room-condition-mode-temperaturehumidity-sensor">Room Condition mode</a></td>
      <td align="left"><code>111</code>&#9166;</td>
     </tr>
     <tr>
-     <td align="left">Toggle <a href="#world-clock-mode">World Clock mode</a></td>
+     <td align="left">Enable <a href="#world-clock-mode">World Clock mode</a></td>
      <td align="left"><code>112</code>&#9166;</td>
     </tr>
     <tr>
-     <td align="left">Toggle <a href="#wcrc-hybrid-mode">WC/RC hybrid mode</a></td>
+     <td align="left">Enable <a href="#wcrc-hybrid-mode">WC/RC hybrid mode</a></td>
      <td align="left"><code>113</code>&#9166;</td>
     </tr>
     <tr>
-     <td align="left">Toggle <a href="#geolocation-mode">geolocation mode</a> (DD/DMS/DMD)</td>
+     <td align="left">Enable <a href="#geolocation-mode">geolocation mode</a> (DD/DMS/DDM)</td>
      <td align="left"><code>114</code>&#9166;/<code>115</code>&#9166;/<code>116</code>&#9166;</td>
     </tr>
     <tr>
-     <td align="left">Toggle <a href="#minimal-mode">Minimal</a> mode</td>
+     <td align="left">Enable <a href="#minimal-mode">Minimal</a> mode</td>
      <td align="left"><code>117</code>&#9166;</td>
     </tr>
     <tr>
@@ -1094,9 +1094,9 @@ If the TCD is connected to the CircuitSetup Speedo or a third-party GPS receiver
 Three different notations are supported:
 - DD: Decimal degrees;
 - DMS: Degrees, minutes, seconds;
-- DMD: Degrees, decimal minutes. This is the most precise one of the three.
+- DDM: Degrees, decimal minutes. This is the most precise one of the three.
 
-To enable geolocation mode, enter keypad commands ```114``` (DD), ```115``` (DMS) or ```116``` (DMD). Geolocation mode is mutually exclusive to World Clock, Room Condition and Minimal mode, and disabled when a Time Travel is initiated.
+To enable geolocation mode, enter keypad commands ```114``` (DD), ```115``` (DMS) or ```116``` (DDM). Geolocation mode is mutually exclusive to World Clock, Room Condition and Minimal mode, and disabled when a Time Travel is initiated.
 
 ### GPS for speed
 
