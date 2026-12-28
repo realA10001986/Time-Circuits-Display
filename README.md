@@ -541,7 +541,9 @@ Note that playing dialogs requires all props to be updated to the most current f
 
 The Dash Board is a page on the Web Portal that allows controlling many of the TCD's features, such as triggering a Time Travel, selecting the display mode, controlling the "beep", and more. 
 
-...Pic...
+| [<img src="img/db.png">](img/db_full.png) |
+|:--:| 
+| *Click for full screenshot* |
 
 Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
@@ -1458,6 +1460,15 @@ To update the firmware of your TCD
 - click on "Update & Upload",
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
+
+<!--
+<details>
+<summary>Firmware update without WiFi</summary>
+You can also update the firmware of your TCD without using WiFi, by means of an SD card. This procedure requires your TCD running firmware 4.01 or later.
+- Copy the firmware file to the SD card and rename it to __tcdfw.bin__,
+- put the card in the slot and power up.
+</details>
+-->
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
