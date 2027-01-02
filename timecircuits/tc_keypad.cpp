@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -12,46 +12,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 
@@ -64,7 +60,7 @@
 #include "tc_audio.h"
 #include "tc_main.h"
 #include "tc_keypad.h"
-#include "tc_settings.h"
+#include "tc_config.h"
 #include "tc_wifi.h"
 
 #define KEYPAD_ADDR     0x20    // I2C address of the PCF8574 port expander (keypad)
@@ -159,7 +155,7 @@ static const char spTxtS6[]  = { 185, 235, 174, 235 };
 static const int16_t ee1SegList[2] = { 1, 733 };
 static const int16_t ee3SegList[2] = { 1, 734 };
 
-static char snoozeString[14];
+static char snoozeString[16];
 
 static Keypad_I2C keypad((char *)keys, rowPins, colPins, 4, 3, KEYPAD_ADDR);
 
@@ -370,7 +366,7 @@ void keypad_setup()
     #ifdef ACAR_DISPLAY
     sprintf(snoozeString, "SNOOZE    %2s", settings.snoozeTime);
     #else
-    sprintf(snoozeString, "SNOOZE     %2s", settings.snoozeTime); 
+    sprintf(snoozeString, "SNOOZE     %2s", settings.snoozeTime);
     #endif
 }
 
@@ -503,6 +499,8 @@ static void keypadEvent(char key, KeyState kstate)
             }
         }
         break;
+    default:    // Silence compiler
+        break;
     }
 }
 
@@ -558,7 +556,6 @@ void resetTimebufIndices()
     // Do NOT clear the timeBuffer, might be pre-set
 }
 
-#ifdef HAVE_MQTT
 bool injectInput(const char *s) 
 {
     int i = 0;
@@ -580,7 +577,6 @@ bool injectInput(const char *s)
     eef |= EEF_InputInjected;
     return true;
 }
-#endif
 
 void enterkeyScan()
 {
@@ -597,6 +593,16 @@ void enterkeyScan()
 static int read2digs(unsigned int idx)
 {
     return (binBuf[idx] * 10) + binBuf[idx+1];
+}
+
+static void volChanged()
+{
+    if(eef & EEF_InputInjected) {
+        storeCurVolume();
+        triggerDelayedVolSave();
+    } else {
+        saveCurVolume();
+    }
 }
 
 void injectKeypadKey(char key, int kaction)
@@ -779,9 +785,8 @@ void keypad_loop()
 
         int strLen = strlen(keyBuffer);
         int validEntry = 2;
-        
         uint32_t enterInterruptsMusic = 0;
-        char atxt[16];
+        char atxt[32];
 
         strcpy(binBuf, keyBuffer);
         for(char *s = binBuf; *s ; ++s) {
@@ -807,6 +812,7 @@ void keypad_loop()
             csf &= ~CSF_AE;
             stopAlarm(true);
             displayAlarmOff(startSnooze()); // Sets specDisp = 10;
+            validEntry = 0;
 
         } else if(strLen <= DATELEN_CODE) {
 
@@ -964,14 +970,19 @@ void keypad_loop()
                     #ifdef HAVE_MQTT
                     mp_sendStatus();
                     #endif
-    
-                    if(eef & EEF_InputInjected) {
-                        storeCurVolume();
-                        triggerDelayedVolSave();
-                    } else {
-                        saveCurVolume();
-                    }
+
+                    volChanged();
+
                     validEntry = 1;
+
+                } else if(code >= 800 && code <= (800 + VOL_LEVELS - 1)) {
+                    
+                    if((dialogVol = code - 800) > 0) {
+                        static const int16_t segs[2] = { 1, 765 };
+                        play_file((const char *)segs, PA_TCSEGS|PA_DIAGVOL|PA_HIPRI|PA_INTRMUS);
+                    }
+                    volChanged();
+                    validEntry = 0;
                   
                 } else if(code >= 501 && code <= 509) {
     
@@ -988,6 +999,12 @@ void keypad_loop()
                     
                     validEntry = 0;   // Play no sound
                 #endif
+
+                } else if(code >= 700 && code <= 709) {
+
+                    if(trigger_ds(code - 700)) {
+                        validEntry = 0;    // Play no sound
+                    }
     
                 } else {
                 
@@ -1011,7 +1028,7 @@ void keypad_loop()
                         }
                         validEntry = 1;
                         break;
-                    case 111:               // 111: Toggle rc-mode
+                    case 111:               // 111: Enable rc-mode
                         if(wcf & WCF_HaveRCM) {
                             if(isWcMode()) {
                                 enableWcMode(false);
@@ -1024,16 +1041,16 @@ void keypad_loop()
                                     // If we come from pure WC, need to
                                     // restore/update Dep if WC has TZ2.
                                     if(wcf & WCF_HaveTZ2) needDepTime = 1;
-                                    toggleRcMode();
+                                    enableRcMode(true); //toggleRcMode();
                                 }
                             } else {
-                                toggleRcMode();
+                                enableRcMode(true); //toggleRcMode();
                             }
                             if(sgf & SGF_HaveHum) needDepTime = 1;
                             validEntry = 1;
                         }
                         break;
-                    case 112:               // 112: Toggle wc-mode
+                    case 112:               // 112: Enable wc-mode
                         if(wcf & WCF_HaveWCM) {
                             if(isRcMode()) {
                                 enableRcMode(false);
@@ -1047,10 +1064,10 @@ void keypad_loop()
                                     // If coming from pure RC, we need to restore/update
                                     // Dep if RC had hum or we now display TZ2.
                                     if((sgf & SGF_HaveHum) || (wcf & WCF_HaveTZ2)) needDepTime = 1;
-                                    toggleWcMode();
+                                    enableWcMode(true); //toggleWcMode();
                                 }
                             } else {
-                                toggleWcMode();
+                                enableWcMode(true); //toggleWcMode();
                                 if(wcf & WCF_HaveTZ2) needDepTime = 1;
                             }
                             setupWCMode();
@@ -1058,11 +1075,11 @@ void keypad_loop()
                             validEntry = 1;
                         }
                         break;
-                    case 113:               // 113: Toggle rc+wc hybrid mode
+                    case 113:               // 113: Enable rc+wc hybrid mode
                         if((wcf & (WCF_HaveRCM|WCF_HaveWCM)) == (WCF_HaveRCM|WCF_HaveWCM)) {
                             // Dep Time display needed in any case:
                             // Either for TZ2 or HUM/TEMP
-                            rcModeState = !(isRcMode() && isWcMode());
+                            rcModeState = true;   //!(isRcMode() && isWcMode());
                             enableRcMode(rcModeState);
                             enableWcMode(rcModeState);
                             setupWCMode();
@@ -1079,7 +1096,7 @@ void keypad_loop()
                             setNavDisplayMode(code - 114);
                             if( !isNavMode() ||
                                 (code - 114 == dmMode) ) {
-                                toggleNavMode();
+                                enableNavMode(true);  //toggleNavMode();
                             }
                             needDepTime = 1;
                             validEntry = 1;
@@ -1090,7 +1107,7 @@ void keypad_loop()
                             enableWcMode(false);
                             setupWCMode();
                         }
-                        toggleMiniMode();
+                        enableMiniMode(true); //toggleMiniMode();
                         needDepTime = 1;
                         validEntry = 1;
                         break;
@@ -1252,14 +1269,12 @@ void keypad_loop()
                             validEntry = 1;
                         }
                         break;
-                    #ifdef HAVE_MQTT
                     case 996:
                         if(!(eef & EEF_InputInjected)) {
                             mqttFakePowerControl(false);
                             validEntry = 1;
                         }
                         break;
-                    #endif  // HAVE_MQTT
                     case 998:
                         pauseAuto();
                         enableRcMode(false);
@@ -1289,10 +1304,14 @@ void keypad_loop()
 
         } else if(strLen == DATELEN_INT) {
 
-            if(!strncmp(keyBuffer, "64738", 5) && (!(eef & EEF_InputInjected))) {
-                orderlyReboot();
-            } else if(!strncmp(keyBuffer, "53281", 5)) {
-                showUpdAvail = !showUpdAvail;
+            code = atoi(keyBuffer);
+
+            if(code == 64738) { 
+                if(!(eef & EEF_InputInjected)) {
+                    orderlyReboot();
+                }
+            } else if(code >= 53280 && code <= 53281) {
+                showUpdAvail = (code == 53281);
                 saveUpdAvail();
                 validEntry = 1;
             }
@@ -1423,7 +1442,11 @@ void keypad_loop()
             else 
                 validEntry = 2;
 
-            if(cmd) bttfnSendPropCmd(binBuf[0], cmd);
+            if(cmd) {
+                // Don't play sound on TCD for commands which select volume level on prop
+                if((cmd >= 300 && cmd < 350) || cmd == 399 || (cmd >= 800 && cmd < 850)) validEntry = 0;
+                bttfnSendPropCmd(binBuf[0], cmd);
+            }
         
         } else if(strLen == DATELEN_REM) {
            
@@ -1469,7 +1492,7 @@ void keypad_loop()
 
         } else if(strLen == DATELEN_STPR) {
 
-            int code = read2digs(0);
+            code = read2digs(0);
 
             if(code == 91 || code == 92 || code == 99) {
                 int tm = read2digs(2);
@@ -1660,15 +1683,17 @@ void keypad_loop()
         if(needDepTime) lt_off();
 
         if(validEntry == 1) {
-            play_file("/enter.mp3", PA_INTSPKR|PA_CHECKNM|enterInterruptsMusic|PA_ALLOWSD);
+            if(!ds_running()) {
+                play_file("/enter.mp3", PA_INTSPKR|PA_CHECKNM|enterInterruptsMusic|PA_ALLOWSD);
+            }
         } else if(validEntry == 2) {
             enterDelay = BADDATE_DELAY;
-            specDisp = 0;
-            if((!enterInterruptsMusic && mpActive) || isUISignalPlaying()) {
+            if((!enterInterruptsMusic && mpActive) || isUISignalPlaying() || ds_running()) {
                 dt_showTextDirect("ERROR", CDT_CLEAR);
                 specDisp = 10;
             } else {
                 play_file("/baddate.mp3", PA_INTSPKR|PA_CHECKNM|PA_INTRMUS|PA_ALLOWSD);
+                specDisp = 0;
             }
         }
 
@@ -2142,7 +2167,7 @@ static void displayGPSStatus()
  * Beep
  */
 
-void setBeepMode(int mode)
+void setBeepMode(int mode, bool saveImmediately)
 {
     bool nb = (mode != beepMode);
     
@@ -2170,7 +2195,12 @@ void setBeepMode(int mode)
     
     if(nb) {
         settings.beep[0] = beepMode + '0';
-        saveBeepAutoInterval();
+        if(saveImmediately) {
+            saveBeepAutoInterval();
+        } else {
+            storeBeepAutoInterval();
+            aibpChangedNow = millisNonZero();
+        }
     }
 }
          
@@ -2354,7 +2384,7 @@ void file_copy_progress(uint32_t ts, uint32_t tw)
     }
 }
 
-void file_copy_done(int err, int werr, int werrSD)
+void file_copy_done(int *err)
 {
     static const char * const e[] = {
         "DONE", 
@@ -2368,10 +2398,10 @@ void file_copy_done(int err, int werr, int werrSD)
     };
     int i = 0;
       
-    if(err) {
-        if(werrSD) {
+    if(err[0]) {
+        if(err[2]) {
             i = 1;
-        } else if(werr) {
+        } else if(err[1]) {
             i = 2;
         } else {
             i = 3;
@@ -2416,6 +2446,7 @@ void doUploadSpinner(int type, int doStart, int progress)
 void prepareReboot()
 {
     csf |= CSF_REBOOT;
+    cancel_ds(true);
     mp_stop(true);
     stopAudio();
     ettoPulseEnd();

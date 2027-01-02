@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -12,46 +12,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "tc_global.h"
@@ -66,7 +62,7 @@
 #include "tc_keypad.h"
 #include "tc_audio.h"
 #include "tc_wifi.h"
-#include "tc_settings.h"
+#include "tc_config.h"
 #include "input.h"
 
 #include "tc_main.h"
@@ -259,6 +255,7 @@ static uint32_t      haveSnds = 0;
 #define HS_PRE_TT    0x0001
 #define HS_ABORT_TT  0x0002
 #define HS_USER_ALM  0x0004
+#define HS_LU_COMPL  0x8000
 
 static unsigned long dispGPSnow = 0;
 static unsigned long dispIdlenow = 0;
@@ -289,9 +286,10 @@ static bool          tempLastNan = true;
 
 static unsigned long volChangedNow = 0;
 static unsigned long disChangedNow = 0;
+unsigned long        aibpChangedNow = 0;
 
 // The startup sequence
-static unsigned long startupNow   = 0;
+static unsigned long startupNow = 0;
 
 // Timetravel sequence: Timers, triggers, state
 bool                 playTTsounds = true;
@@ -462,7 +460,7 @@ static unsigned long GPSupdateFreq        = 1000;
 static unsigned long GPSupdateFreqLive    = 1000;
 static unsigned long GPSupdateFreqNonLive = 1000;
 static bool          navMode     = false;
-static int           gpsDispMode = 0;
+int                  gpsDispMode = 0;
 
 // The TC display objects
 tcdDisplay destinationTime(DISP_DEST, DEST_TIME_ADDR);
@@ -641,9 +639,7 @@ bool        MQTTWaitForOn = false;
 static bool isFPBKeyChange = false;
 static bool isFPBKeyPressed = false;
 static bool shadowFPBKeyPressed = false;
-#ifdef HAVE_MQTT
 static bool shadowMQTTFPBKeyPressed = false;
-#endif
 
 // Door sound stuff
 int           doorSnd = 0;
@@ -864,6 +860,7 @@ int bttfnHaveClients = 0; // This is a bool by nature (0, !0)
 #define BTTFN_NOT_REM_SPD  14  // Obsolete
 #define BTTFN_NOT_SPD      15
 #define BTTFN_NOT_INFO     16
+#define BTTFN_NOT_PDS      17
 #define BTTFN_NOT_DATA     128 // bit only, not value
 #define BTTFN_REMCMD_PING        1   // Implicit "Register"/keep-alive
 #define BTTFN_REMCMD_BYE         2   // Forced unregister
@@ -893,6 +890,7 @@ int bttfnHaveClients = 0; // This is a bool by nature (0, !0)
 #define BTTFN_VERSION              1
 #define BTTF_PACKET_SIZE          48
 #define BTTF_DEFAULT_LOCAL_PORT 1338
+#define BTTFN_DC_VERSION           1
 #define BTTFN_MAX_CLIENTS          6
 struct _bttfnClient {
     unsigned long ALIVE;
@@ -903,6 +901,7 @@ struct _bttfnClient {
     };
     uint8_t       Flags;
     uint8_t       Type;
+    uint8_t       DCV;
     char          ID[14];
 };
 static const uint8_t BTTFUDPHD[BTTF_PACKET_SIZE] = { 'B', 'T', 'T', 'F', BTTFN_VERSION | 0x40, 0};
@@ -941,6 +940,8 @@ static unsigned long bttfnScheduleRemOffSnd = 0;
 static unsigned long bttfnScheduleWakeup = 0;
 static bool          bttfnScheduleRefill = false;
 static uint32_t      bttfnBsgf = 0;
+static uint8_t       *pscr = NULL, *pscrc = NULL;
+static unsigned long scrNow = 0, scrDur = 0;
 
 #ifdef ESP32
 /*  "warning: taking address of packed member of 'struct <anonymous>' may 
@@ -1028,9 +1029,10 @@ static bool NTPGetUTC(int& year, int& month, int& day, int& hour, int& minute, i
 // Basic Telematics Transmission Framework
 static void bttfn_notify(uint8_t targetType, uint8_t event, uint16_t *payload = NULL, uint8_t *payload2 = NULL);
 static void bttfn_notify_speed();
-static void bttfn_send_autoUpdates();
 static void bttfn_setup();
 static void bttfn_setup_sensors();
+
+static void advance_ds();
 
 static void allShowText(const char *d, const char *p, const char *l, int o)
 {
@@ -1053,19 +1055,29 @@ static void allBriDirect(int d, int p, int l)
     departedTime.setBrightnessDirect(l);
 }
 
+void audio_file_lookup_main()
+{
+    if(!(haveSnds & HS_LU_COMPL)) {
+        if(check_file_SD(preTTSound))   haveSnds |= HS_PRE_TT;
+        if(check_file_SD(abortTTSound)) haveSnds |= HS_ABORT_TT;
+        if(check_file_SD(alarmSound))   haveSnds |= HS_USER_ALM;
+        haveSnds |= HS_LU_COMPL;
+    }
+}
+
 /*
  * main_boot()
  *
  */
 void main_boot()
-{       
+{
     // Reset TT-out as early as possible
     pinMode(EXTERNAL_TIMETRAVEL_OUT_PIN, OUTPUT);
     digitalWrite(EXTERNAL_TIMETRAVEL_OUT_PIN, LOW);
-   
+
     // Start the displays early to clear them
     startDisplays();
-    
+
     // Switch LEDs on
     // give user some feedback that the unit is powered
     pinMode(LEDS_PIN, OUTPUT);
@@ -1258,9 +1270,7 @@ void main_setup()
         timeDifference = 0;
     }
 
-    if(check_file_SD(preTTSound))   haveSnds |= HS_PRE_TT;
-    if(check_file_SD(abortTTSound)) haveSnds |= HS_ABORT_TT;
-    if(check_file_SD(alarmSound))   haveSnds |= HS_USER_ALM;
+    audio_file_lookup_main();
     
     // Set up alarm base: RTC or current "present time"
     evalBoolSetClear(settings.alarmRTC, alf, ALF_RTC);
@@ -1478,7 +1488,7 @@ void main_setup()
         lastLoopGPS = millis64();
     }
 
-    // Start the Config Portal (if deferred)
+    // Start the Web Portal (if deferred)
     if(schf & SCHF_DEFERREDCP) {
         if(WiFi.status() == WL_CONNECTED) {
             if(playIntro || (useFakePowerSwitch && 
@@ -1492,12 +1502,9 @@ void main_setup()
     }
 
     // Preset this for BTTFN status requests during boot
-    #ifdef HAVE_MQTT
     if(csf & CSF_MQTTPM) {
         if(!(shadowMQTTFPBKeyPressed = !MQTTWaitForOn)) csf |= CSF_OFF;
-    } else
-    #endif
-           if(useFakePowerSwitch) {
+    } else if(useFakePowerSwitch) {
         csf |= CSF_OFF;
     }
 
@@ -1881,12 +1888,12 @@ void main_setup()
     }
 
     // Invoke audio file installer if SD content qualifies
-    if(check_allow_CPA()) {
+    if(check_NSPA()) {
         do_install_sp();
         // We never return here
     }
 
-    if(!haveAudioFiles) {
+    if(!haveSoundPack) {
         allShowText("PLEASE", "INSTALL", "SOUND PACK", 1+2+4);
         mySetupDelay(5000);
         allOff();
@@ -1897,10 +1904,30 @@ void main_setup()
     }
 
     if(playIntro) {
-        static const char *t1 = "             TIME";
-        static const char *t2 = "             CIRCUITS";
-        static const char *t3 = "ON";
-
+        static const char *s1  = "TIME";
+        static const char *s2  = "CIRCUITS";
+        static const char *s3  = "ON";
+        static const char *p11 = "WELCOME";
+        static const char *p12 = "GOOD";
+        static const char * const p2[] = { "BACK", "MORNING", "AFTERNOON", "EVENING" };
+        char t1[64];
+        const char *l1 = s1, *l2 = s2, *t3 = s3;
+        char *t2 = t1 + 32;
+        memset(t1, 0x20, sizeof(t1));
+        if(*settings.dname) {
+            int a = gdtl.hour(), pi = 0;
+            if(a < 5) { l1 = p11; }
+            else { l1 = p12;
+                   if(a < 12) pi = 1;
+                   else if(a < 18) pi = 2;
+                   else pi = 3;
+            }
+            l2 = p2[pi];
+            t3 = (const char *)settings.dname;
+        }
+        strcpy(t1+13, l1);
+        strcpy(t2+13, l2);
+        
         // suppress WiFi scan (don't use Px, those will prevent GPS speedo updates)
         csf |= CSF_NS;      
 
@@ -1938,14 +1965,16 @@ void main_setup()
     }
 
     // Evaluate bootMode
-    uint8_t d = loadBootMode();
-    if(!(wcf & WCF_HaveRCM)) d &= ~0x01;
-    if(!(wcf & WCF_HaveWCM)) d &= ~0x02;
-    if(!haveNavMode())       d &= ~0x04;
-    if(d & 0x01) enableRcMode(true);
-    if(d & 0x02) enableWcMode(true);
-    if(d & 0x04) enableNavMode(true);
-    if(d & 0x08) enableMiniMode(true);
+    {
+        uint8_t d = loadBootMode(gpsDispMode);
+        if(!(wcf & WCF_HaveRCM)) d &= ~0x01;
+        if(!(wcf & WCF_HaveWCM)) d &= ~0x02;
+        if(!haveNavMode())       d &= ~0x04;
+        if(d & 0x01) enableRcMode(true);
+        if(d & 0x02) enableWcMode(true);
+        if(d & 0x04) enableNavMode(true);
+        if(d & 0x08) enableMiniMode(true);
+    }
 
     {
         bool bootNow = true;
@@ -2057,6 +2086,7 @@ void main_loop()
                     csf |= CSF_OFF;
                     cancelEnterAnim(false);
                     cancelETTAnim();
+                    cancel_ds(true);
                     resetKeypadState();
                     discardKeypadInput();
                     mp_stop(true);
@@ -2433,6 +2463,10 @@ void main_loop()
                         disChangedNow = 0;
                         saveBootMode();
                         postHSecChangeBusy = true;
+                    } else if(aibpChangedNow && (pscnow - aibpChangedNow > 10*1000)) {
+                        aibpChangedNow = 0;
+                        saveBeepAutoInterval();
+                        postHSecChangeBusy = true;
                     }
                 }
                 if(postHSecChangeBusy) {
@@ -2594,6 +2628,10 @@ void main_loop()
                     play_file("/reminder.mp3", PA_SIGNAL|PA_REM|PA_INTSPKR|PA_INTRMUS|PA_ALLOWSD|PA_DYNVOL);
                 }
             }
+        }
+
+        if(scrNow && (millis() - scrNow > scrDur)) {
+            advance_ds();
         }
 
         // Handle Auto-NightMode
@@ -3479,6 +3517,7 @@ int timeTravel(bool doComplete, bool withSpeedo, bool forceNoLead)
 
     cancelEnterAnim();
     cancelETTAnim();
+    cancel_ds(true);
 
     // All props stop the musicplayer on TT if playTTsounds is true
     // (regardless of whether they are playing sound immediately or not)
@@ -4083,6 +4122,7 @@ void resetPresentTime()
 
     cancelEnterAnim();
     cancelETTAnim();
+    cancel_ds(true);
 
     if(playTTsounds) {
         mp_stop();
@@ -4346,9 +4386,10 @@ void endPauseAuto(void)
 /*
  * Callbacks for fake power switch
  */
-#if defined(HAVE_MQTT)
-void mqttFakePowerControl(bool isPwrMaster)
+
+bool mqttFakePowerControl(bool isPwrMaster)
 {
+    bool res = true;
     if((!!(csf & CSF_MQTTPM)) != isPwrMaster) {
         if(!(csf & CSF_RPM)) {
             if(!isPwrMaster) {
@@ -4363,38 +4404,41 @@ void mqttFakePowerControl(bool isPwrMaster)
                 isFPBKeyPressed = shadowMQTTFPBKeyPressed;
                 isFPBKeyChange = true;
             }
+        } else {
+            res = false;
         }
         if(isPwrMaster) csf |= CSF_MQTTPM;
         else            csf &= ~CSF_MQTTPM;
     }
+
+    return res;
 }
 
-void mqttFakePowerOn()
+bool mqttFakePowerOn()
 {
     shadowMQTTFPBKeyPressed = true;
-    if(csf & CSF_RPM) return;
-    if(!(csf & CSF_MQTTPM)) return;
+    if(csf & CSF_RPM) return false;
+    if(!(csf & CSF_MQTTPM)) return false;
     isFPBKeyPressed = true;
     isFPBKeyChange = true;
+    return true;
 }
 
-void mqttFakePowerOff()
+bool mqttFakePowerOff()
 {
     shadowMQTTFPBKeyPressed = false;
-    if(csf & CSF_RPM) return;
-    if(!(csf & CSF_MQTTPM)) return;
+    if(csf & CSF_RPM) return false;
+    if(!(csf & CSF_MQTTPM)) return false;
     isFPBKeyPressed = false;
     isFPBKeyChange = true;
+    return true;
 }
-#endif // HAVE_MQTT
 
 void fpbKeyPressed()
 {
     shadowFPBKeyPressed = true;
     if(csf & CSF_RPM) return;
-    #ifdef HAVE_MQTT
     if(csf & CSF_MQTTPM) return;
-    #endif
     isFPBKeyPressed = true;
     isFPBKeyChange = true;
 }
@@ -4403,9 +4447,7 @@ void fpbKeyLongPressStop()
 {
     shadowFPBKeyPressed = false;
     if(csf & CSF_RPM) return;
-    #ifdef HAVE_MQTT
     if(csf & CSF_MQTTPM) return;
-    #endif
     isFPBKeyPressed = false;
     isFPBKeyChange = true;
 }
@@ -4515,7 +4557,6 @@ void myCustomDelay_KP(int iter, unsigned long mydel)
     
 void mydelay(unsigned long mydel)
 {
-    unsigned long elap = 0;
     unsigned long startNow = millis();
 
     if(mydel <= 10) {
@@ -5149,9 +5190,19 @@ bool switchGPSLive(bool live)
     return !!(sgf & SGF_GPSLive);
 }
 
+/*
+ * Delayed saving of settings
+ */
+
 void triggerDelayedVolSave()
 {
     volChangedNow = millisNonZero();
+}
+
+static void triggerSaveDisplayMode()
+{
+    storeBootMode();
+    disChangedNow = millisNonZero();
 }
 
 // Called before reboot to save regardless of running delay
@@ -5172,12 +5223,11 @@ void flushDelayedSave()
         disChangedNow = 0;
         saveBootMode();
     }
-}
 
-static void triggerSaveDisplayMode()
-{
-    storeBootMode();
-    disChangedNow = millisNonZero();
+    if(aibpChangedNow) {
+        aibpChangedNow = 0;
+        saveBeepAutoInterval();
+    }
 }
 
 /*
@@ -5308,9 +5358,6 @@ void loadUserDLTimes()
  ***              NTP/GPS time synchronization              ***
  ***                                                        ***
  **************************************************************/
-
-// choose your time zone from this list
-// https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
 
 /* ATTN:
  *  DateTime uses 1-12 for months
@@ -5501,8 +5548,10 @@ static bool getGPStime(DateTime& dt, uint16_t currYear, bool adjustRTC)
  */
 bool setGPStime()
 {
+    #if 0
     int nyear, nmonth, nday, nhour, nminute;
     uint32_t lim;
+    #endif
     struct tm timeinfo;
     DateTime dt;
 
@@ -5799,6 +5848,7 @@ int gpsGetDM()
 void setNavDisplayMode(int dm)
 {
     gpsDispMode = dm;
+    triggerSaveDisplayMode();
 }
 
 bool isNavMode()
@@ -6724,7 +6774,7 @@ h(uint8_t *n, uint32_t h, uint32_t m)
     uint8_t  hr = mon_yday[0][m] & 0x7f;
     uint32_t hh = h;
 
-    while(hh--) *n++ = (*n ^ hr) - hr;
+    while(hh--) { *n = (*n ^ hr) - hr; n++; }
 
     return h;
 }
@@ -7074,12 +7124,9 @@ static void bttfnMakeRemoteSpeedMaster(bool doit, bool isPwrMaster)
     if((!!(csf & CSF_RPM)) != isPwrMaster) {
         if(!isPwrMaster) {
             csf &= ~CSF_RPM;
-            #ifdef HAVE_MQTT
             if(csf & CSF_MQTTPM) {
                 isFPBKeyPressed = shadowMQTTFPBKeyPressed;
-            } else
-            #endif
-            if(useFakePowerSwitch) {
+            } else if(useFakePowerSwitch) {
                 isFPBKeyPressed = shadowFPBKeyPressed;
             } else {
                 isFPBKeyPressed = true;
@@ -7314,6 +7361,7 @@ static void bttfn_evalremotecommand(uint32_t seq, uint8_t cmd, uint8_t *parms)
         tsSndSeg[1] = (int16_t)((parms[2] << 8) | p2);
         tsSndSeg[2] = (int16_t)((parms[4] << 8) | parms[3]);
         schf |= SCHF_TS;
+        cancel_ds(true);
         break;
 
     case BTTFN_REMCMD_BYE:
@@ -7359,18 +7407,20 @@ int bttfnNumClients()
     return i;
 }
 
-bool bttfnGetClientInfo(int c, char **id, uint8_t **ip, uint8_t *type)
+bool bttfnGetClientInfo(int c, char **id, uint8_t **ip, uint8_t *type, bool *hasDB)
 {
     if(c > BTTFN_MAX_CLIENTS - 1)
         return false;
-        
+
     if(!bttfnClient[c].IP32)
         return false;
-        
+
     *id = bttfnClient[c].ID;
     *ip = bttfnClient[c].IP;
 
     *type = bttfnClient[c].Type;
+
+    if(hasDB) *hasDB = !!(bttfnClient[c].Flags & (0x20 >> 4));
 
     return true;
 }
@@ -7405,16 +7455,17 @@ stcl_ipIdentical:
     memcpy(newClient->ID, buf + 10, 13);
     //newClient->ID[13] = 0;  // is always 0 already
 
-    newClient->Type = type;
-    newClient->ALIVE = millis();
-    newClient->Flags = flags;
-
-    if(flags & 0x02) {
-        bttfnAtLeastOneMC = 2;
-        bttfnAtLeastOneND |= (flags & 0x01);
+    if(flags & 0x08) {
+        bttfnAtLeastOneND |= (flags & 0x04);
+        bttfnAtLeastOneMC = 8;
     } else {
         bttfnNotAllSupportMC = 1;
     }
+
+    newClient->Flags = flags;
+    newClient->Type  = type;
+    newClient->DCV   = *(buf+39);
+    newClient->ALIVE = millis();
     
     #ifdef ESP32
     newClient->RemID = GET32(buf, 35);
@@ -7484,14 +7535,14 @@ static void bttfn_expire_clients()
     for(int i = 0; i < BTTFN_MAX_CLIENTS; i++) {
         if(bttfnClient[i].IP32) {
             k |= bttfnClient[i].Flags;
-            if(!(bttfnClient[i].Flags & 0x02)) {       
+            if(!(bttfnClient[i].Flags & 0x08)) {
                 bttfnNotAllSupportMC = 1;
             }
         } else
             break;
     }
-    bttfnAtLeastOneMC = k & 0x02;
-    bttfnAtLeastOneND = k & 0x01;
+    bttfnAtLeastOneMC = k & 0x08;
+    bttfnAtLeastOneND = k & 0x04;
     
     if(!bttfnHaveClients) wifiRestartPSTimer();
 }
@@ -7518,7 +7569,6 @@ static uint8_t bttfn_checksum(uint8_t *buf)
 static void bttfn_fill_response(uint8_t *buf, int skipClear, uint8_t parm)
 {
     int16_t temp = 0;
-    uint8_t a = 0;
 
     // Clear, but leave serial# (buf + 6-9) untouched
     memset(buf + 10, 0, BTTF_PACKET_SIZE - 10 - skipClear);
@@ -7529,19 +7579,21 @@ static void bttfn_fill_response(uint8_t *buf, int skipClear, uint8_t parm)
     }
     if(buf[5] & 0x02) {    // speed  (-1 if unavailable)
         temp = -1;         // (Client is supposed to support MC-notifications instead)
-        if(sgf & SGF_RSM) {
+        if(csf & (CSF_P0|CSF_P2)) {
+            temp = timeTravelP0Speed;
+        } else if(csf & CSF_P1) {
+            temp = 88;
+        } else if(sgf & SGF_RSM) {
             // bttfnRemCurSpd is P0-speed during P0, see below for reason
             temp = bttfnRemCurSpd;
-            buf[26] |= 0x20;       // Signal that speed is from Remote
+            buf[26] |= 0x20;        // Signal that speed is from Remote
         } else if(sgf & SGF_GPS2BTTFN) {
-            // In P0, we transmit a fake speed since the props follow speed
-            // after triggering a below-88 TT (which at first only triggers a
-            // wakeup) until the ETTO-timed actual TIMETRAVEL signal
-            temp = (csf & CSF_P0) ? timeTravelP0Speed : myGPS.getSpeed();
+            temp = myGPS.getSpeed();
+            buf[34] |= 0x01;        // Signal that speed is from GPS
         } else if((sgf & SGF_URotEnc) && (!(csf & CSF_OFF))) {  // fakespeed only valid if FP on
-            // fakeSpeed is P0-speed during P0, see above for reason
+            // fakeSpeed is P0-speed during P0
             temp = fakeSpeed;
-            buf[26] |= 0x80;   // Signal that speed is from RotEnc
+            buf[26] |= 0x80;        // Signal that speed is from RotEnc
         }
         buf[18] = (uint16_t)temp & 0xff;
         buf[19] = (uint16_t)temp >> 8;
@@ -7598,7 +7650,8 @@ static void bttfn_fill_response(uint8_t *buf, int skipClear, uint8_t parm)
     buf[31] = 0x01 | 0x08 | 0x10 | 0x20 | 0x40 | 0x80;
     // TCD Extended Capabilities (valid if [31] & 0x80)
     // 0: have TCC
-    // 1-7: ffu.
+    // 1: have "Speed is actual GPS speed" marker in 34:0
+    // 2-7: ffu.
     buf[32] = bttfnCap32;
     buf[33] = TCC_VER;
     
@@ -7608,7 +7661,7 @@ static void bttfn_fill_response(uint8_t *buf, int skipClear, uint8_t parm)
 static bool bttfn_handlePacket(uint8_t *buf, bool isMC)
 {
     uint32_t tip32 = 0;
-    uint8_t a = 0, ctype = 0, parm = 0, cFlags = 0, cmd;
+    uint8_t  ctype = 0, parm = 0, cFlags = 0, cmd;
     uint32_t receivedRemID, seq;
     
     // Check header
@@ -7620,7 +7673,7 @@ static bool bttfn_handlePacket(uint8_t *buf, bool isMC)
         return false;
 
     // Save device support for passive MC (7) and NOT_DATA (6)
-    cFlags = buf[4] >> 6;
+    cFlags = buf[4] >> 4;
     buf[4] &= 0x0f;
         
     if(buf[4] > BTTFN_VERSION)
@@ -7903,7 +7956,7 @@ static bool bttfn_checkmc()
     tcdmcUDP->read(BTTFMCBuf, BTTF_PACKET_SIZE);
 
     #ifdef TC_DBG_NET
-    Serial.printf("Received multicast packet from %s\n", tcdmcUDP->remoteIP().toString());
+    Serial.printf("Received multicast packet from %s\n", tcdmcUDP->remoteIP().toString().c_str());
     #endif
 
     if(bttfn_handlePacket(BTTFMCBuf, true)) {
@@ -7948,7 +8001,7 @@ static void bttfn_setup()
     // Prepare rest of SSID and pw marker
     bttfnData18 = settings.systemID[6];
     bttfnData19 = *settings.appw ? 1 : 0; // Yes, also when we temp. booted without PW
-    bttfnCap32 = haveTCC ? 0x01 : 0;
+    bttfnCap32 = 0x02 | (haveTCC ? 0x01 : 0);
 
     do {
         bttfnSessionID = esp_random() ^ esp_random() ^ esp_random();
@@ -8012,4 +8065,393 @@ bool bttfn_loop_ex()
         bttfnScheduleRefill = false;
     }
     return true;
+}
+
+/***************************************
+ *               Dialogs               *
+ ***************************************/
+
+#define SEG_TCD_INTRO       0
+#define SEG_TCD_INTRO_DUR     71
+#define SEG_FLUX_INTRO      1
+#define SEG_FLUX_INTRO_DUR    35
+#define SEG_SID_INTRO       0
+#define SEG_SID_INTRO_DUR     35
+#define SEG_DG_INTRO        2
+#define SEG_DG_INTRO_DUR      62
+#define SEG_VSR_INTRO       3
+#define SEG_VSR_INTRO_DUR     27
+#define SEG_REM_INTRO       4
+#define SEG_REM_INTRO_DUR     40
+
+#define SEG_SID_SMILIE      1
+#define SEG_SID_SMILIE_DUR    (30+0x80)
+
+#define SEG_S100            5
+#define SEG_S100_DUR          40
+#define SEG_S101            6
+#define SEG_S101_DUR          5
+#define SEG_S102            7
+#define SEG_S102_DUR          13
+#define SEG_S103            8
+#define SEG_S103_DUR          20
+#define SEG_S104            9
+#define SEG_S104_DUR          32
+#define SEG_S105            10
+#define SEG_S105_DUR          19
+#define SEG_S106            11
+#define SEG_S106_DUR          26
+#define SEG_S107            12
+#define SEG_S107_DUR          13
+#define SEG_S108            13
+#define SEG_S108_DUR          51
+#define SEG_S109            14
+#define SEG_S109_DUR          12  // 29
+#define SEG_S110            15
+#define SEG_S110_DUR          79
+#define SEG_S111            16
+#define SEG_S111_DUR         100
+
+#define SEG_S200            17
+#define SEG_S200_DUR          38
+#define SEG_S201            18
+#define SEG_S201_DUR          15
+#define SEG_S202            17
+#define SEG_S202_DUR          26
+#define SEG_S203            19
+#define SEG_S203_DUR          29
+#define SEG_S204            18
+#define SEG_S204_DUR          (8+15)
+#define SEG_S205            20
+#define SEG_S205_DUR          10
+#define SEG_S206            19
+#define SEG_S206_DUR          59
+#define SEG_S207            21
+#define SEG_S207_DUR          11
+#define SEG_S208            20
+#define SEG_S208_DUR          51
+#define SEG_S209            22
+#define SEG_S209_DUR          12
+#define SEG_S210            21
+#define SEG_S210_DUR          66
+#define SEG_S211            23
+#define SEG_S211_DUR          20
+#define SEG_S212            22
+#define SEG_S212_DUR          116
+#define SEG_S213            24
+#define SEG_S213_DUR          38
+#define SEG_S214            23
+#define SEG_S214_DUR          (11+4)
+#define SEG_S215            25
+#define SEG_S215_DUR          15
+#define SEG_S216            26
+#define SEG_S216_DUR          15
+#define SEG_S217            24
+#define SEG_S217_DUR          (90-15-15)
+
+#define SEG_S300            25
+#define SEG_S300_DUR          162
+#define SEG_S301            27
+#define SEG_S301_DUR          (242-SEG_S300_DUR)
+#define SEG_S302            28
+#define SEG_S302_DUR          (290-(SEG_S300_DUR+SEG_S301_DUR))
+#define SEG_S303            29
+#define SEG_S303_DUR          (356-(SEG_S300_DUR+SEG_S301_DUR+SEG_S302_DUR))
+#define SEG_S304            26
+#define SEG_S304_DUR          180
+
+#define SEG_LOOP 0x80
+
+#define SEG_STOP 255
+#define SEG_VSTOP        0
+#define SEG_VSTOP_RUNOUT 1
+
+#define DS_END 0xff
+
+static int find_client_type(int type)
+{
+    for(int i = 0; i < BTTFN_MAX_CLIENTS; i++) {
+        if(bttfnClient[i].IP32) {
+            if(type == bttfnClient[i].Type) {
+                if(bttfnClient[i].DCV == BTTFN_DC_VERSION) {
+                    return 1;
+                }
+                break;
+            }
+        } else break;
+    }
+    return 0;
+}
+
+static uint8_t find_any_but_TCD()
+{
+  if(find_client_type(BTTFN_TYPE_FLUX))    return BTTFN_TYPE_FLUX;
+  if(find_client_type(BTTFN_TYPE_PCG))     return BTTFN_TYPE_PCG;
+  if(find_client_type(BTTFN_TYPE_REMOTE))  return BTTFN_TYPE_REMOTE;
+  if(find_client_type(BTTFN_TYPE_VSR))     return BTTFN_TYPE_VSR;
+  return BTTFN_TYPE_TCD;
+}
+
+static void free_scr()
+{
+    if(pscr) {
+        free(pscr);
+        pscr = NULL;
+    }
+}
+
+static void send_cancel_seg()
+{
+    // As long as all three are zero, we don't have to hand it here.
+    //static const uint16_t parms[3] { 0, 0, 0 };
+    bttfn_notify(BTTFN_TYPE_ANY, BTTFN_NOT_PDS); // (uint16_t *)parms);
+}
+
+void cancel_ds(bool sendStop)
+{
+    scrNow = 0;
+    if(pscr) {
+        free_scr();
+        stop_seg(0);
+        if(sendStop) {
+            send_cancel_seg();
+        }
+    }
+}
+
+static bool ds_unavail()
+{
+    if(haveTCC) {
+        static const int16_t pseg[2] = { 1, TCC_DC_UNAVAIL };
+        play_file((const char *)pseg, PA_TCSEGS|PA_HIPRI|PA_INTRMUS|PA_DYNVOL);
+        return true;
+    }
+
+    return false;
+}
+
+bool trigger_ds(int s)
+{
+    // Minimum: TCD. Optimal: All.
+    static const uint8_t ds_00[] = {
+        BTTFN_TYPE_TCD,   SEG_TCD_INTRO,  100, SEG_TCD_INTRO_DUR,
+        BTTFN_TYPE_FLUX,  SEG_FLUX_INTRO, 100, SEG_FLUX_INTRO_DUR,
+        BTTFN_TYPE_SID,   SEG_SID_INTRO,  100, SEG_SID_INTRO_DUR,
+        BTTFN_TYPE_PCG,   SEG_DG_INTRO,   100, SEG_DG_INTRO_DUR,
+        BTTFN_TYPE_VSR,   SEG_VSR_INTRO,  100, SEG_VSR_INTRO_DUR,
+        BTTFN_TYPE_REMOTE,SEG_REM_INTRO,  100, SEG_REM_INTRO_DUR,
+        DS_END
+    };
+    // Minimum: TCD. Optimal: TCD+1
+    static const uint8_t ds_01[] = {
+        BTTFN_TYPE_TCD,        SEG_S100, 100|0x80,  SEG_S100_DUR,
+        BTTFN_TYPE_TCD,        SEG_S101, 100,       SEG_S101_DUR,
+        BTTFN_TYPE_ANY_BUT_TCD,SEG_S102, 100,       SEG_S102_DUR,
+        BTTFN_TYPE_TCD,        SEG_S103, 100,       SEG_S103_DUR,
+        BTTFN_TYPE_ANY_BUT_TCD,SEG_S104, 100,       SEG_S104_DUR,
+        BTTFN_TYPE_TCD,        SEG_S105, 100,       SEG_S105_DUR,
+        BTTFN_TYPE_ANY_BUT_TCD,SEG_S106, 100,       SEG_S106_DUR,
+        BTTFN_TYPE_TCD,        SEG_S107, 100,       SEG_S107_DUR,
+        BTTFN_TYPE_ANY_BUT_TCD,SEG_S108, 100,       SEG_S108_DUR,
+        BTTFN_TYPE_TCD,        SEG_S109, 100,       SEG_S109_DUR,
+        BTTFN_TYPE_ANY_BUT_TCD,SEG_S110, 100,       SEG_S110_DUR,
+        BTTFN_TYPE_TCD,        SEG_S111, 100,       SEG_S111_DUR,
+        DS_END
+    };
+    // Minimum: TCD+2
+    // D=TCD, M=FLUX(DG), Mus=DG(Rem/VSR)
+    static const uint8_t ds_02[] = {
+        BTTFN_TYPE_PCG,        SEG_S200,  40,       SEG_S200_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S201, 100,       SEG_S201_DUR,
+        BTTFN_TYPE_TCD,        SEG_S202, 100,       SEG_S202_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S203, 100,       SEG_S203_DUR,
+        BTTFN_TYPE_TCD,        SEG_S204, 100,       SEG_S204_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S205, 100,       SEG_S205_DUR,
+        BTTFN_TYPE_TCD,        SEG_S206, 100,       SEG_S206_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S207, 100,       SEG_S207_DUR,
+        BTTFN_TYPE_TCD,        SEG_S208, 100,       SEG_S208_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S209, 100,       SEG_S209_DUR,
+        BTTFN_TYPE_TCD,        SEG_S210, 100,       SEG_S210_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S211, 100,       SEG_S211_DUR,
+        BTTFN_TYPE_TCD,        SEG_S212, 100,       SEG_S212_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S213, 100,       SEG_S213_DUR,
+        BTTFN_TYPE_TCD,        SEG_S214, 100,       SEG_S214_DUR,
+        BTTFN_TYPE_PCG,        SEG_S215,  40,       SEG_S215_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S216,  60,       SEG_S216_DUR,
+        BTTFN_TYPE_TCD,        SEG_S217, 100,       SEG_S217_DUR,
+        DS_END
+    };
+    // Minimum: TCD+1. Optimal TCD+2.
+    // Mus=TCD, D=FLUX(DG/Rem/VSR), K=DG(Rem/VSR/skip)
+    static const uint8_t ds_03[] = {
+        BTTFN_TYPE_TCD,        SEG_S300, 100|0x80,  SEG_S300_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S301, 100,       SEG_S301_DUR,
+        BTTFN_TYPE_PCG,        SEG_S302, 100,       SEG_S302_DUR,
+        BTTFN_TYPE_FLUX,       SEG_S303, 100,       SEG_S303_DUR,
+        BTTFN_TYPE_TCD,        SEG_S304, 100|0x80,  SEG_S304_DUR,
+        DS_END
+    };
+    static const uint8_t seqIdx[10] = {
+        0, 1, 3, 2, 4, 5, 6, 7, 8, 9
+    };
+
+    const uint8_t *scrs;
+    uint8_t *scrc;
+    uint8_t a, f, d, at;
+    size_t ssz;
+    
+    // Map 70x to actual scene number
+    s = seqIdx[s];
+
+    // [type, seg, vol%, dur],...,0xff
+    // TCD: vol | 0x80 = line out
+
+    // SEG = SEG_STOP means looped seg to stop
+    //                      SEG_VSTOP_RUNOUT => play until end of sample
+    //                      SEG_VSTOP => stop immediately
+
+    cancel_ds();
+    
+    switch(s) {
+    case 0:
+        scrs = ds_00;
+        if(pscrc = scrc = pscr = (uint8_t *)malloc(sizeof(ds_00))) {
+            while((a = *scrs++) != 0xff) {
+                if(((a == BTTFN_TYPE_TCD) && haveTCC) || 
+                   ((a != BTTFN_TYPE_TCD) && find_client_type(a))) {
+                    *scrc++ = a;
+                    *scrc++ = *scrs++;
+                    *scrc++ = *scrs++;
+                    *scrc++ = *scrs++;
+                } else {
+                    scrs += 3;
+                }
+            }
+        }
+        break;
+    case 1:
+        if(!haveTCC) return false;
+        f = ((at = find_any_but_TCD()) == BTTFN_TYPE_TCD) ? 2 : 0;
+        scrs = ds_01;
+        if(pscrc = scrc = pscr = (uint8_t *)malloc(sizeof(ds_01))) {
+            while((a = *scrs++) != 0xff) {
+                if(a == BTTFN_TYPE_ANY_BUT_TCD) a = at;
+                *scrc++ = a;
+                *scrc++ = *scrs++;
+                *scrc++ = *scrs++;
+                *scrc++ = *scrs++ + f;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        // 2: D=TCD, M=FLUX(DG/Rem/VSR), Mus=DG(Rem/VSR)
+        // 3: Mus=TCD, D=FLUX(DG/Rem/VSR), K=DG(Rem/VSR/skip)
+        if(!haveTCC) return false;
+        {
+            int haveF = find_client_type(BTTFN_TYPE_FLUX);
+            int haveD = find_client_type(BTTFN_TYPE_PCG);
+            int haveR = find_client_type(BTTFN_TYPE_REMOTE);
+            int haveV = find_client_type(BTTFN_TYPE_VSR);
+            d = BTTFN_TYPE_SKIP;
+            if(haveF) {
+                f = BTTFN_TYPE_FLUX;
+                if(haveD)      d = BTTFN_TYPE_PCG;
+                else if(haveR) d = BTTFN_TYPE_REMOTE;
+                else if(haveV) d = BTTFN_TYPE_VSR;
+            } else if(haveD) {
+                f = BTTFN_TYPE_PCG;
+                if(haveR) d = BTTFN_TYPE_REMOTE;
+                else if(haveV) d = BTTFN_TYPE_VSR;
+            } else if(haveR) {
+                f = BTTFN_TYPE_REMOTE;
+                if(haveV) d = BTTFN_TYPE_VSR;
+            } else if(haveV) {
+                f = BTTFN_TYPE_VSR;
+            } else {
+                return ds_unavail();
+            }
+        }
+        switch(s) {
+        case 2:
+            if(d == BTTFN_TYPE_SKIP) return ds_unavail();
+            scrs = ds_02; ssz = sizeof(ds_02);
+            break;
+        case 3:
+            scrs = ds_03; ssz = sizeof(ds_03);
+            break;
+        }
+        if(pscrc = scrc = pscr = (uint8_t *)malloc(ssz)) {
+            while((a = *scrs++) != 0xff) {
+                switch(a) {
+                case BTTFN_TYPE_FLUX: a = f; break;
+                case BTTFN_TYPE_PCG:  a = d; break;
+                }
+                *scrc++ = a;
+                *scrc++ = *scrs++;
+                *scrc++ = *scrs++;
+                *scrc++ = *scrs++;
+            }
+        }
+        break;
+    default:
+        return false;
+    }
+
+    if(scrc == pscr) {
+        free_scr();
+        return ds_unavail();
+    }
+
+    *scrc++ = DS_END;
+    scrNow = millisNonZero();
+    scrDur = 0;
+    return true;
+}
+
+static void advance_ds()
+{
+    union {
+        int16_t  segList[2];
+        uint16_t parms[3];
+    };
+    uint8_t t, s, v;
+
+    t = *pscrc++;
+    s = *pscrc++;
+    v = *pscrc++;
+
+    if(t == DS_END) {
+        cancel_ds(true);
+    } else {
+        if(t == BTTFN_TYPE_TCD) {
+            if(s != SEG_STOP) {
+                uint32_t f = (v & 0x80) ? PA_LINEOUT : 0;
+                float   vf = (float)(v & 0x7f) / 100.0f;
+                if(s & 0x80) f |= PA_LOOP;
+                segList[0] = 1;
+                segList[1] = (int16_t)(s & 0x7f) + TCC_DC_BASE;
+                play_file((const char *)segList, f|PA_TCSEGS|PA_DIAGVOL|PA_HIPRI|PA_INTRMUS, vf);
+            } else {
+                stop_seg(v);
+            }
+        } else if(t != BTTFN_TYPE_SKIP) {
+            if(s != SEG_STOP) {
+                parms[0] = 1 | (v << 9) | ((s & 0x80) << 1);
+                parms[1] = s & 0x7f;
+            } else {
+                parms[0] = 0;
+                parms[1] = v;
+            }
+            parms[2] = 0;
+            bttfn_notify(t, BTTFN_NOT_PDS, parms);
+        }
+        scrDur = *pscrc++ * 100;
+        scrNow = millisNonZero();
+    }
+}
+
+unsigned long ds_running()
+{
+    return scrNow;
 }

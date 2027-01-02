@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -29,11 +29,11 @@
 
 // These must not contain any characters other than
 // '0'-'9', 'A'-'Z', '(', ')', '.', '_', '-' or space
-#define TC_VERSION_REV   "V4.00"      // 7 chars max. Do NOT change format.
+#define TC_VERSION_REV   "V4.01"      // 7 chars max. Do NOT change format.
 #ifndef ACAR_DISPLAY
-#define TC_VERSION_EXTRA "OCT172026"  // 13 chars max
+#define TC_VERSION_EXTRA "JAN022027"  // 13 chars max
 #else   // A-Car
-#define TC_VERSION_EXTRA "10172026"   // 12 chars max
+#define TC_VERSION_EXTRA "01022027"   // 12 chars max
 #endif
 
 /*************************************************************************
@@ -103,10 +103,10 @@
 
 #if !defined(TCD_DBG_NONE)
 #define TC_DBG_BOOT           // Boot strap & settings
-//#define TC_DBG_WIFI           // WiFi-related
+#define TC_DBG_WIFI           // WiFi-related
 //#define TC_DBG_MQTT           // MQTT-related
 //#define TC_DBG_AUDIO          // Audio-related
-//#define TC_DBG_TIME           // Time handling
+#define TC_DBG_TIME           // Time handling
 //#define TC_DBG_NET            // Prop network
 //#define TC_DBG_TT             // Time travel
 //#define TC_DBG_GPS            // GPS-related
@@ -153,6 +153,8 @@
 #ifdef ESP_ARDUINO_VERSION_MAJOR
     #if ESP_ARDUINO_VERSION < ESP_ARDUINO_VERSION_VAL(2,0,8)
     #error "ESP-arduino >= 2.0.8 required"
+    #elif ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3,0,0)
+    #error "ESP-arduino 2.x required"
     #endif
 #endif
 #endif
@@ -226,12 +228,12 @@
 
 // NTP baseline data: Prolong life time of NTP and GPS
 // Set this to current year. Stop at 2036.
-#define TCEPOCH       2026
+#define TCEPOCH       2027
 // Set to SECS1970_xxxx, xxxx being current year. Stop at 2036.
-#define TCEPOCH_SECS  SECS1970_2026
+#define TCEPOCH_SECS  SECS1970_2027
 
 // Epoch for general use; increase yearly, no limit
 // Defines the minimum date considered valid
-#define TCEPOCH_GEN   2026
+#define TCEPOCH_GEN   2027
 
 #endif

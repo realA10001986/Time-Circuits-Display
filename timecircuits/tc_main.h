@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -12,46 +12,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #ifndef _TC_MAIN_H
@@ -62,6 +58,8 @@
 #include "gps.h"
 #include "speeddisplay.h"
 #include "sensors.h"
+
+void      audio_file_lookup_main();
 
 void      main_boot();
 void      main_setup();
@@ -98,11 +96,9 @@ void      pauseAuto();
 bool      checkIfAutoPaused();
 void      endPauseAuto(void);
 
-#ifdef HAVE_MQTT
-void      mqttFakePowerControl(bool);
-void      mqttFakePowerOn();
-void      mqttFakePowerOff();
-#endif
+bool      mqttFakePowerControl(bool);
+bool      mqttFakePowerOn();
+bool      mqttFakePowerOff();
 void      fpbKeyPressed();
 void      fpbKeyLongPressStop();
 
@@ -185,13 +181,18 @@ int       ntp_status();
 void      ntp_cancel();
 
 int       bttfnNumClients();
-bool      bttfnGetClientInfo(int c, char **id, uint8_t **ip, uint8_t *type);
+bool      bttfnGetClientInfo(int c, char **id, uint8_t **ip, uint8_t *type, bool *hasDB = NULL);
 bool      bttfn_loop(uint32_t taskMask = 0);
 bool      bttfn_loop_ex();
 int       bttfn_notify_info();
 
 void      removeRemote();
 void      removeKPRemote();
+
+#define       MAX_DIALOG 3
+void          cancel_ds(bool sendStop = false);
+bool          trigger_ds(int s);
+unsigned long ds_running();
 
 #define BTTFN_TYPE_ANY     0    // Any, unknown or no device
 #define BTTFN_TYPE_FLUX    1    // Flux Capacitor
@@ -202,6 +203,9 @@ void      removeKPRemote();
 #define BTTFN_TYPE_REMOTE  6    // Futaba remote control
 #define BTTFN_TYPE__MIN    1
 #define BTTFN_TYPE__MAX    BTTFN_TYPE_REMOTE
+#define BTTFN_TYPE_TCD           99   // Used internally only
+#define BTTFN_TYPE_ANY_BUT_TCD  100   // Used internally only
+#define BTTFN_TYPE_SKIP         101   // Used internally only
 
 #define AUTONM_NUM_PRESETS 5
 
@@ -257,6 +261,8 @@ extern int           door2Snd;
 extern uint32_t      door2Flags;
 extern unsigned long door2SndDelay;
 extern unsigned long door2SndNow;
+
+extern unsigned long aibpChangedNow;
 
 extern bool playTTsounds;
 
@@ -323,6 +329,8 @@ extern int              autoIntAnimRunning;
 extern const dateStruct destinationTimes[NUM_AUTOTIMES];
 extern const dateStruct departedTimes[NUM_AUTOTIMES];
 
+extern int gpsDispMode;
+
 extern bool       stalePresent;
 extern dateStruct stalePresentTime[2];
 
@@ -346,7 +354,7 @@ extern uint32_t csf;
 #define CSF_HAVEREM    0x00100000    // Remote present
 #define CSF_RSM        0x00200000    // Remote is speed-master
 #define CSF_RPM        0x00400000    // Remote is power-master
-#define CSF_MQTTPM     0x00800000    // MQTT is power-master (MQTTPwrMaster)
+#define CSF_MQTTPM     0x00800000    // MQTT/Dash Board is power-master
 #define CSF_NOMUSIC    0x01000000    // Current music folder contrains no music
 #define CSF_INFOUPD    0x04000000    // Send INFO on account of changed times
 #define CSF_RESTOREFP  0x20000000    // restore fake-power
@@ -362,10 +370,10 @@ extern uint32_t csf;
 #define BNLP_SK_EXPIRE  8   // skip client expiry
 
 extern uint32_t  mqttDisp;
-#ifdef HAVE_MQTT
 #define MQ_DISP_D 1
 #define MQ_DISP_P 2
 #define MQ_DISP_L 4
+#ifdef HAVE_MQTT
 extern uint32_t mqttOldDisp;
 extern char     *mqttMsg[];
 extern uint16_t mqttIdx[];

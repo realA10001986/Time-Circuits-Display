@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -21,55 +21,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * 4. The source code and the binary form, and any modifications made 
- * to them may not be used for the purpose of training or improving 
- * machine learning algorithms, including but not limited to artificial
- * intelligence, natural language processing, or data mining. This 
- * condition applies to any derivatives, modifications, or updates 
- * based on the Software code. Any usage of the source code or the 
- * binary form in an AI-training dataset is considered a breach of 
- * this License.
-
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "tc_global.h"
@@ -639,6 +626,13 @@ void TCRotEnc::speedPos(int speed)
         return;
     }
 
+    // If we get a speed > 88 here (which might happen
+    // if user switches from GPS to RotEnc while going
+    // > 88mph), the speed exceeds our limit of 88 but
+    // is gradually corrected in updateFakeSpeed().
+    // The only issue is the DFRobot RotEnc which needs
+    // to be limited to its max position of 88.
+
     zeroEnc(speed);
     rotEncPos = getEncPos();
     
@@ -660,12 +654,12 @@ int TCRotEnc::updateFakeSpeed(bool force)
 
             //Serial.printf("Rot pos %x\n", rotEncPos);
 
-            // If turned in + direction, don't start from <0, but 0: 
-            // If we're at -3 (which is displayed as 0), and user 
-            // turns +, we don't want -2, but 1.
-            // If speed was off (or showing temperature), start 
-            // with 0.
             if(rotEncPos > t && targetSpeed < 0) {
+                // If turned in + direction, don't start from <0, but 0: 
+                // If we're at -3 (which is displayed as 0), and user 
+                // turns +, we don't want -2, but 1.
+                // If speed was off (or showing temperature), start 
+                // with 0.
                 int16_t resetTo = (targetSpeed == -OFF_SLOTS) ? 0 : 1;
                 targetSpeed = resetTo;
                 if(zeroEnc(resetTo)) {
@@ -771,6 +765,7 @@ bool TCRotEnc::zeroEnc(int offs)
     switch(_st) {
     case TC_RE_TYPE_DFRGR360:   
         temp = (dfroffslots + offs) * dfrgain;
+        if(temp > 1023) temp = 1023;
         buf[0] = temp >> 8;
         buf[1] = temp & 0xff;
         write(DFR_BASE, DFR_COUNT_MSB, &buf[0], 2);

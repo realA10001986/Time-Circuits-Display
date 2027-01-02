@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -10,46 +10,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not
- * be changed or removed.
- * 
- * In addition, the following restrictions apply:
- *
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 /*
@@ -75,7 +71,7 @@
  *   
  * - If you want Arduino IDE to upload the firmware via USB (which is only required for
  *   fresh ESP32 boards; if a previous version of the firmware is installed on your
- *   board, you can update through the Config Portal and don't need an USB connection):
+ *   board, you can update through the Web Portal and don't need an USB connection):
  *   
  *   Connect your ESP32 board using a suitable USB cable.
  *   
@@ -117,39 +113,47 @@
  *
  * - Download the complete firmware source code:
  *   https://github.com/realA10001986/Time-Circuits-Display/archive/refs/heads/main.zip
- *   Extract this file somewhere. Enter the "timecircuits-A10001986" folder and 
- *   double-click on "timecircuits-A10001986.ino". This opens the firmware in the
- *   Arduino IDE.
+ *   Extract this file somewhere. Enter the "timecircuits" folder and double-click
+ *   "timecircuits.ino". This opens the firmware in the Arduino IDE.
  *
- * - For USB connected ESP32 boards: 
- *   Go to "Sketch" -> "Upload" to compile and upload the firmware to your ESP32 board.
- * - For OTA updates via the Config Portal:
- *   Go to "Sketch" -> "Export compiled Binary" to compile the firmware; a ".bin" file 
- *   is created in the source directory, which can then be uploaded through the Config
- *   Portal.
+ * - Click "Sketch" -> "Upload" to compile and upload the firmware to your prop.
  *   
- * - Install the sound-pack: 
- *   - Go to Config Portal, click "Update & Upload" and upload the sound-pack (TCDA.bin,
- *     extracted from install/sound-pack-twXX.zip) through the top (!) file selector.
- *     A FAT32 (not ExFAT!) formatted SD card must be present in the slot during this 
- *     operation.
- *   Alternatively:
- *   - Copy TCDA.bin to the top folder of a FAT32 (not ExFAT!) formatted SD card (max 
- *     32GB) and put this card into the slot while the TCD is powered down. 
+ * - Install the sound-pack (SD card required; 32GB max, FAT32 formatted):
+ *   Method 1:
+ *   - Enter the Web Portal, click "Update & Upload" and upload the sound-pack
+ *     (TCDA-XXyy.bin) through the top (!) file selector.
+ *   Method 2:
+ *   - Copy TCDA-XXyy.bin to the top folder the SD card, rename it to "TCDA.bin" and 
+ *     put this card into the slot while the TCD is powered down. 
  *   - Now power-up. The sound-pack will now be installed. When finished, the TCD will 
  *     reboot.
  */
 
 /*  Changelog
  *          
+ *  2027/01/02 (A10001986) [4.01]
+ *    - The Config Portal is now called Web Portal.
+ *    - Add Dash Board: A new way to remote-control the TCD through the Web Portal.
+ *    - Add Dialogs. Commands 700-703 play scenes through TCD and other BTTF-connected
+ *      props (FC, SID, Dash Gauges, VSR, Remote). Number and type of props required
+ *      differ by scene.
+ *      Commands 800-820 set a specific volume for dialogs on the TCD (internal speaker
+ *      only. Line-out volume is beyond software control.)
+ *    - Add personalized intro
+ *    - Keypad commands 111-117 do no longer toggle the respective mode but instead
+ *      always enable it. 110 resets the display mode to default.
+ *    - Fix displaying snooze time when alarm is silenced through ENTER.
+ *    - Fix for DFRobot rotary encoder when switching between GPS and RotEnc display.
+ *    - Fix restoring correct GPS nav display mode after reboot.
+ *    - Future firmware updates can be done through SD card, without WiFi
+ *    - Epochs and NTP base set to 2027.
+ *    - Minor code enhancements and fixes
+ *    * Requirements: Version 4.00 must be installed first. SD card (permanently).
  *  2026/10/17 (A10001986) [4.00]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    This update is especially relevant for TCDs installed in cars and brings two 
  *    important changes, in GPS speed handling and the future firmware update procedure. 
  *    - GPS speed logic change: "Display GPS speed" and "Provide GPS speed to BTTFN
- *      clients" Config Portal options are gone. User can now switch between [Evaluate
+ *      clients" Web Portal options are gone. User can now switch between [Evaluate
  *      GPS speed] and [Do not evaluate GPS Speed] on-the-fly through keypad command 8.
  *      This toggles between (a) displaying GPS speed on speedo as well as sending it to
  *      BTTFN clients, and (b) using a rotary encoder, displaying "0", temperature, or
@@ -183,10 +187,8 @@
  *      Future sound-pack uploads, if any, are done through the top file selector, and
  *      no longer through the bottom one. The bottom one is for custom mp3 file upload
  *      only.
+ *    * If updating from <3.20, some settings will be reset to defaults.
  *  2026/09/18 (A10001986) [3.27]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - New sound-pack (TW09/CS09)
  *    - Add option to play a default sound-on-the-hour (clock tower bell plus spoken
  *      time; requires fully installed sound-pack; only played if not user-overridden by 
@@ -211,39 +213,27 @@
  *    - Bonjour/mDNS: Send good-bye packet on controlled reboots
  *    - Minor tweaks and fixes
  *  2026/08/19 (A10001986) [3.26]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - New sound-pack (TW08/CS08)
  *    - WC/RC-hybrid display mode: Show both temperature and humidity on same display
  *    - Door sound playback: Fix regression introduced in 3.25 
  *    - More robust error handling in case of malformed config files
  *    - SD: More compatibility fixes
- *    - Fix typos in Config Portal: TT_OUT is switched by 900/901 (not 990/991).
+ *    - Fix typos in Web Portal: TT_OUT is switched by 900/901 (not 990/991).
  *    - "Time Cycling": Correct some times of tt
  *    - Internal BTTFN enhancements
  *    - Code optimizations
  *  2026/07/16 (A10001986) [3.25]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - Bugfix: Year in BTTFN-broadcast time stamp was truncated
  *    - Bugfix: Fix SD initialization in ESP32-Arduino to conform to specs.
  *      Sandisk Ultra 32GB cards (and possibly others that previously were not usable) 
  *      are now recognized.
  *    - Internal BTTFN changes
  *  2026/06/25 (A10001986) [3.24]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - MQTT: Add "VOLUME_UP"/"VOLUME_DOWN"/"VOLUME_SET_xxx" commands
  *    - MQTT: Add publishing Music Player status to bttf/tcd/mpstatus
  *    - Music Player: Use new sorting algorithm as the old one caused a crash on a 
  *      large number of already sorted files (due to excessive recursion).
  *  2026/05/21 (A10001986) [3.23]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - New Sound-Pack (TW07/CS07). Marty will tell you the displayed time whenever
  *      pressing ENTER without entering a command.
  *    - Add keypad commands 30-33 to set relative beep volume level
@@ -251,12 +241,9 @@
  *    - Remap keypad commands 000/001/002/003 to 20/21/22/23 to match FC's flux mode
  *      (000-003 still supported)
  *    - Refactor logic when toggling world clock & room condition hybrid mode
- *    - Display TCD-AP BSSID on WiFi Settings page in Config Portal
+ *    - Display TCD-AP BSSID on WiFi Settings page in Web Portal
  *    - Internal BTTFN enhancements
  *  2026/04/19 (A10001986) [3.22]
- *    **********************************************************************************
- *    ** If updating from below 3.20, please see boxed note at version 3.21 below     **
- *    **********************************************************************************
  *    - "Persistent" time travels no longer overwrite stored user-programmed dates
  *      for red and yellow displays. User times can be brought back by 998 at any time.
  *    - Keypad menu: Navigation is now only through 2 (up/+), 5 (select), 8 (down/-),
@@ -310,7 +297,7 @@
  *    - Music player: Fix off-by-one bug in ID3 decoding
  *    - MQTT: Disable if server can't be resolved
  *    - WiFi: Do not power down AP long as a client is connected
- *    - Brush up Config Portal a bit
+ *    - Brush up Web Portal a bit
  *    - Code optimizations and fixes
  *  2026/03/04 (A10001986) [3.20.1]
  *    - Fix saving display times
@@ -322,9 +309,9 @@
  *    - Display mode (Room condition, World Clock, Geolocation) is now persistent
  *      (SD card required). Current mode is saved 10 seconds after activation (or 
  *      upon fake-power-down or a controlled reboot such as when changing settings 
- *      in Config Portal)
+ *      in Web Portal)
  *    - "Shuffle" setting changes are now saved (SD card required), "Shuffle" option
- *      removed from Config Portal.
+ *      removed from Web Portal.
  *    - Add option to *not* use GPS time; no one knows what happens after 2034/2038
  *      when the GPS week counter rolls over, so although the firmware tries to
  *      correct wrong times, given I cannot test this in any way, it might fail
@@ -352,7 +339,7 @@
 
 #include "tc_audio.h"
 #include "tc_keypad.h"
-#include "tc_settings.h"
+#include "tc_config.h"
 #include "tc_main.h"
 #include "tc_wifi.h"
 
@@ -369,7 +356,7 @@ void setup()
     Wire.begin(-1, -1, 100000);
 
     main_boot();
-    settings_setup();
+    read_boot_config();
     wifi_setup();
     audio_setup();
     keypad_setup();

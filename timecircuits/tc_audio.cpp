@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -12,46 +12,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "tc_global.h"
@@ -62,10 +58,9 @@
 #endif
 
 #include <Arduino.h>
-#include "src/SD/SD.h"
+#include "src/SD/SD-new.h"
 #include <FS.h>
 
-#include "AudioFileSourceLoop.h"
 #include "src/ESP8266Audio/AudioFileSourcePROGMEM.h"
 
 #include "src/ESP8266Audio/AudioGeneratorMP3.h"
@@ -73,51 +68,13 @@
 
 #include "src/ESP8266Audio/AudioOutputI2S.h"
 
+#include "tc_audio_lib.h"
+
 #include "tc_main.h"
-#include "tc_settings.h"
+#include "tc_config.h"
 #include "tc_audio.h"
 #include "tc_keypad.h"
 #include "tc_wifi.h"
-
-class AudioGeneratorWAVP : public AudioGeneratorWAV
-{
-  public:
-    bool beginQuick(AudioFileSource *source, AudioOutput *output, int chnls, uint32_t sr, uint32_t stPos, uint32_t slen)
-    {
-        file = source;
-        this->output = output;
-        
-        bitsPerSample = 16;
-        channels = chnls;
-        sampleRate = sr;
-        availBytes = slen;
-
-        file->seek(stPos, SEEK_SET);  // 12-13ms
-      
-        // Now set up the buffer or fail
-        buff = reinterpret_cast<uint8_t *>(malloc(buffSize));
-        if(buff) {
-            buffPtr = 0;
-            buffLen = 0;
-
-            // loop starts by pushing out samples, clear them here
-            sL = sR = 0;
-          
-            if(output->SetRate(sampleRate)) {
-                if(output->SetBitsPerSample(bitsPerSample)) {
-                    if(output->SetChannels(channels)) {
-                        if(output->begin()) {
-                            running = true;
-                            return true;
-                        }
-                    }
-                }
-            }
-        }
-        stop(); // stops i2c, closes file
-        return false;
-    };
-};
 
 static AudioGeneratorMP3 *mp3;
 static AudioGeneratorWAVP *wav;
@@ -129,7 +86,6 @@ static AudioFileSourcePROGMEM *myPM;
 static AudioOutputI2S *out;
 
 bool audioInitDone = false;
-bool lookupComplete = false;
 
 bool        muteBeep    = true;
 static bool beepRunning = false;
@@ -142,6 +98,7 @@ Aud_State  aud_state  = { .state = 0, .curVolume = DEFAULT_VOLUME, .curTrack = 0
 #ifdef HAVE_MQTT
 Aud_State  mpOldState = { .state = -1 };
 #endif
+uint8_t dialogVol = DEFAULT_DIAGVOL;
 
 static const float volTable[VOL_LEVELS] = {
     0.00f, 0.02f, 0.04f, 0.06f,
@@ -171,6 +128,7 @@ static int     mutechannels = 0;
 
 static uint32_t key_playing = 0;
 static uint32_t sig_playing = 0;
+static uint32_t play_flags = 0;
 static int      alarmCanRunOut = 0;
 
 static int           lastDoorNum = 0;
@@ -189,7 +147,6 @@ static uint32_t haveKeySnd = 0;
 int8_t          mfstatus[10] = { 0 };
 
 bool                  haveTCC = false;
-static bool           sayTimeOnTheHour = false;
 static const char     tcc_fn[] = "/TCC.bin";
 static const uint32_t tcc_magic = (TCC_VER << 24) | 0x434354;
 static int16_t        segList[5];
@@ -208,6 +165,7 @@ bool          blinker       = true;
 unsigned long renNow1, renNow2;
 
 static const char dtmfFn[] = "/dtmf.bin";
+AudioFileSourceLoop *dtmfSrc = NULL;
 
 static const uint16_t koffs[10] = {
          (0+44)/2,  (0x2e04+44)/2,  (0x5c00+44)/2,  (0x8a00+44)/2,  (0xb82a+44)/2,
@@ -219,7 +177,8 @@ static const uint16_t klens[10] = {
     11804-44, 11744-44, 11698-44, 11790-44, 11818-44
 };
 
-#define HHS_HAVEHRSOUND 0x80000000
+#define HHS_HAVEHRSOUND 0x40000000
+#define HHS_LU_COMPL    0x80000000
 static const char *hsnd     = "/hour.mp3";
 static char       shsnd[]   = "/hour-00.mp3";   // Not const
 static uint32_t   haveSpHrSnd = 0;
@@ -240,7 +199,7 @@ static void   setLineOut(bool doLineOut);
 static void   clear_sig_playing(int ranOut = 0);
 
 static int    mp_findMaxNum(bool writeCache = true);
-static void   mp_nextprev(bool forcePlay, bool next);
+static bool   mp_nextprev(bool forcePlay, bool next);
 static bool   mp_play_int(bool force);
 static void   mp_buildFileName(char *fnbuf, int num);
 static bool   mp_renameFilesInDir(bool isSetup);
@@ -284,11 +243,9 @@ void audio_setup()
     wav = new AudioGeneratorWAVP();
 
     myFS0 = new AudioFileSourceFSLoop();
-    
     if(haveSD) {
         mySD0 = new AudioFileSourceSDLoop();
     }
-
     myPM = new AudioFileSourcePROGMEM();
 
     loadCurVolume();
@@ -308,6 +265,9 @@ void audio_setup()
     // Check for sound files to avoid unsuccessful file-lookups later
     audio_lookup_files();
 
+    if(FlashROMode && check_file_SD(dtmfFn)) dtmfSrc = mySD0;
+    else if(haveFS)                          dtmfSrc = myFS0;
+
     audioInitDone = true;
 
     #ifdef TC_DBG_AUDIO
@@ -317,27 +277,32 @@ void audio_setup()
 
 void audio_lookup_files()
 {
-    if(lookupComplete)
-        return;
+    if(!(haveSpHrSnd & HHS_LU_COMPL)) {
 
-    for(int i = 1, bm = 1 << 8; i < 10; i++, bm <<= 1) {
-        keySnd[4] = '0' + i;
-        if(check_file_SD(keySnd)) haveKeySnd |= bm;
+        for(int i = 1, bm = 1 << 8; i < 10; i++, bm <<= 1) {
+            keySnd[4] = '0' + i;
+            if(check_file_SD(keySnd)) haveKeySnd |= bm;
+        }
+    
+        for(int i = 0; i < 10; i++) {
+            mfstatus[i] = mp_checkForFolder(i);
+        }
+    
+        if(check_file_SD(hsnd)) haveSpHrSnd |= HHS_HAVEHRSOUND;
+    
+        for(int i = 0; i <= 23; i++) {
+            shsnd[6] = (i / 10) + '0';
+            shsnd[7] = (i % 10) + '0';
+            if(check_file_SD(shsnd)) haveSpHrSnd |= (1 << i);
+        }
+        
+        haveSpHrSnd |= HHS_LU_COMPL;
+
+    } else {
+
+        audio_file_lookup_main();
+
     }
-
-    for(int i = 0; i < 10; i++) {
-        mfstatus[i] = mp_checkForFolder(i);
-    }
-
-    if(check_file_SD(hsnd)) haveSpHrSnd |= HHS_HAVEHRSOUND;
-
-    for(int i = 0; i <= 23; i++) {
-        shsnd[6] = (i / 10) + '0';
-        shsnd[7] = (i % 10) + '0';
-        if(check_file_SD(shsnd)) haveSpHrSnd |= (1 << i);
-    }
-
-    lookupComplete = true;
 }
 
 /*
@@ -370,7 +335,7 @@ void audio_loop()
     } else if(mp3->isRunning()) {
         if(!mp3->loop()) {
             mp3->stop();
-            key_playing = 0;
+            key_playing = play_flags = 0;
             clear_sig_playing(alarmCanRunOut);
             if(mpActive) {    //if(!checkAppend() && mpActive) {
                 mp_next(true);
@@ -422,7 +387,7 @@ void audio_loop_quick()
     } else if(mp3->isRunning()) {
         if(!mp3->loop()) {
             mp3->stop();
-            key_playing = 0;
+            key_playing = play_flags = 0;
             clear_sig_playing(alarmCanRunOut);
             //checkAppend();
         }
@@ -455,7 +420,7 @@ static void setupEndPos(AudioFileSourceLoop *src, uint8_t *buf)
 
 static void audioCancel()
 {
-    key_playing = 0;
+    key_playing = play_flags = 0;
     clear_sig_playing();
 }
 
@@ -474,11 +439,9 @@ static void setupLoopAndBegin(AudioFileSourceLoop *src, uint32_t flags)
 
     buf[0] = 0;
 
-    src->setEndPos(0);
-
     if(flags & PA_ISWAV) {
         src->setPlayLoop(false);
-        audioBegin(src, wav); //wav->begin(src, out);
+        audioBegin(src, wav);
     } else {
         src->setPlayLoop(!!(flags & PA_LOOP));
         if(flags & PA_DOID3TS) {
@@ -490,12 +453,13 @@ static void setupLoopAndBegin(AudioFileSourceLoop *src, uint32_t flags)
             src->seek(pos, SEEK_SET);
         }
         src->setStartPos(pos);
-        audioBegin(src, mp3); //mp3->begin(src, out);
+        audioBegin(src, mp3);
     }
 }
 
 void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
 {
+    int     vb;
     uint8_t *id3;
     int32_t pos = 0;
     #ifdef HAVE_MQTT
@@ -532,6 +496,12 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
 
     mutechannels = alarmCanRunOut = 0;
 
+    vb = aud_state.curVolume;
+    if(flags & PA_DIAGVOL) {
+        aud_state.curVolume = dialogVol;
+        flags &= ~(PA_CHECKNM|PA_DYNVOL);
+    }
+
     playLineOut = (haveLineOut && useLineOut && (flags & PA_LINEOUT));
     setLineOut(playLineOut);
     if(playLineOut) {
@@ -554,6 +524,7 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
         if(flags & PA_LOOP) sig_playing |= PA_LOOP;
         else                alarmCanRunOut = 1;
     }
+    play_flags = flags & (PA_PRIMASK|PA_TCSEGS);
 
     curVolFact = volumeFactor;
 
@@ -566,19 +537,18 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
 
     out->SetGain(getVolume(), mutechannels);
 
+    aud_state.curVolume = vb;
+
     if(flags & PA_TCSEGS) {
-        if(haveTCC && (mySD0->c = t) && mySD0->open_c(tcc_fn, (const int16_t *)audio_file)) {
+        if(haveTCC && le(mySD0) && mySD0->open_c(tcc_fn, (const int16_t *)audio_file)) {
+            mySD0->setPlayLoop(!!(flags & PA_LOOP));
             if(flags & PA_ISWAV) {
-                audioBegin(mySD0, wav); //wav->begin(mySD0, out);
+                audioBegin(mySD0, wav);
             } else {
-                audioBegin(mySD0, mp3); //mp3->begin(mySD0, out);
+                audioBegin(mySD0, mp3);
             }
-        /*
-         * Should we ever play signals or key sounds through segments, enable this. Not likely.
         } else {
-            key_playing = 0;
-            clear_sig_playing();
-        */
+            audioCancel();
         }
     } else if(haveSD && ((flags & PA_ALLOWSD) || FlashROMode) && mySD0->open(audio_file)) {
         if((flags & PA_DOID3TS) && ((id3 = (uint8_t *)malloc(MAXID3LEN)))) {
@@ -594,7 +564,7 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
             setupEndPos(mySD0, id3);
             free(id3);
             mySD0->seek(pos, SEEK_SET);
-            audioBegin(mySD0, mp3); //mp3->begin(mySD0, out);
+            audioBegin(mySD0, mp3);
         } else {
             setupLoopAndBegin(mySD0, flags|PA_DOID3TS);
         }
@@ -626,9 +596,9 @@ void play_file(const char *audio_file, uint32_t flags, float volumeFactor)
 uint32_t play_keypad_sound(char key)
 {
     uint32_t kp = key_playing;
-    AudioFileSourceLoop *src = NULL;
 
-    if(mpActive || sig_playing) return kp;
+    if(mpActive || sig_playing || (play_flags & PA_HIPRI))
+        return kp;
 
     pwrNeedFullNow();
 
@@ -636,28 +606,25 @@ uint32_t play_keypad_sound(char key)
     beepRunning = playLineOut = false;
     setLineOut(playLineOut);
     mutechannels = 0;
-    curChkNM = true;
-    curVolFact = 0.6f;
-    rawVolIdx = 0;
+    rawVolIdx    = 0;
     anaReadCount = 0;
     //appendFile = 0;
+    curChkNM     = true;
+    curVolFact   = 0.6f;
 
     out->SetGain(getVolume(), 0);
 
     // open: 26ms
-    if(FlashROMode && mySD0->open(dtmfFn)) src = mySD0;
-    else if(haveFS && myFS0->open(dtmfFn)) src = myFS0;
-
-    if(src) {
-        src->setPlayLoop(false);
-        wav->beginQuick(src, out, 1, 32000, (uint32_t)koffs[key-'0'] << 1, (uint32_t)klens[key-'0']);
+    // Keeping this open permanently costs 1.5k or RAM. No thanks.
+    if(dtmfSrc && dtmfSrc->open(dtmfFn)) {
+        wav->beginQuick(dtmfSrc, out, 1, 32000, (uint32_t)koffs[key-'0'] << 1, (uint32_t)klens[key-'0']);
     }
     return kp;
 }
 
 void play_hour_sound(int hour)
 {
-    if(mpActive) return;
+    if(mpActive || (play_flags & PA_HIPRI)) return;
     // Not even called in night mode
 
     if(haveSpHrSnd & (1 << hour)) {
@@ -690,48 +657,51 @@ void play_beep()
         wav->stop();
     }
 
+    curChkNM = playLineOut = false;
     setLineOut(false);
-    playLineOut = false;
-
-    curVolFact = beepLevel; //0.3f;
-    curChkNM   = false;
-    // Reset vol smoothing
-    // (user might have turned the pot while no sound was played)
+    curVolFact = beepLevel;   //0.3f;
     rawVolIdx = 0;
     anaReadCount = 0;
-    out->SetGain(getVolume());
-
-    key_playing = 0;
-    clear_sig_playing();
+    key_playing = play_flags = 0;
     *id3artist = *id3track = 0;
+    clear_sig_playing();
+
+    out->SetGain(getVolume());   
 
     myPM->open(data_beep_wav, data_beep_wav_len);
-    if(!wav->beginQuick(myPM, out, 1, 32000, 44, data_beep_wav_len - 44)) {
+    if(!wav->beginQuick(myPM, out, 1, 32000, 0, data_beep_wav_len)) {
         return;
     }
     beepRunning = true;
 }
 
-void play_key(int k, uint32_t preDTMFkp)
+bool have_key_sound(int k)
+{
+    return !!(haveKeySnd & (1 << (7+k)));
+}
+
+bool play_key(int k, uint32_t preDTMFkp)
 {
     uint32_t pa_key = 1 << (7+k);
     
     if(!(haveKeySnd & pa_key))
-        return;
+        return false;
 
     if(pa_key == preDTMFkp) {
         // Logic for keypad sound having interrupted
         // us already; no need to stop().
-        return;
+        return true;
     }
     if(pa_key == key_playing) {
         stopAudio();  // Clears key_playing, sig_playing, id3
-        return;
+        return true;
     }
     
     keySnd[4] = '0' + k;
     
     play_file(keySnd, pa_key|PA_LINEOUT|PA_CHECKNM|PA_INTRMUS|PA_ALLOWSD|PA_DYNVOL);
+
+    return true;
 }
 
 void play_door_snd(int doorNum, int state, uint32_t doorFlags)
@@ -753,7 +723,6 @@ void play_door_snd(int doorNum, int state, uint32_t doorFlags)
 
 void play_ts_snd(int16_t *s)
 {
-    unsigned long now = millis();
     memcpy((void *)tsSegList, (void *)s, 3*2);
     if(!tsSegList[0] || tsSegList[0] > 2) return;
     if(haveTCC && (!(csf & CSF_ST)) && ((!(csf & (CSF_P0|CSF_P1|CSF_RE))) || !playTTsounds || checkAudioFree())) {
@@ -762,9 +731,7 @@ void play_ts_snd(int16_t *s)
 }
 
 bool say_time(int pbt, int whichone, int gh, int gm)
-{
-    int h, m;
-    
+{   
     if(haveTCC) {
 
         // We are not called when mp is active, but better safe than sorry.
@@ -956,7 +923,7 @@ void checkForTCC()
     uint32_t tbuf[3];
     
     if((sps = check_file_len_SD(tcc_fn, (uint8_t *)&tbuf[0], 12))) {
-        haveTCC = ((tbuf[0] == tcc_magic) && (tbuf[1] == sps ^ tcc_magic));
+        haveTCC = ((tbuf[0] == tcc_magic) && (tbuf[1] == (sps ^ tcc_magic)));
     }
 }
 
@@ -1011,6 +978,7 @@ void stopAudio()
     }
     key_playing = 0;    
     clear_sig_playing();
+    play_flags = 0;
     *id3artist = *id3track = 0;
     //appendFile = 0;   // Clear appended, stop means stop.
 }
@@ -1057,6 +1025,21 @@ static void clear_sig_playing(int ranOut)
         }
     }
     sig_playing = 0;
+}
+
+bool stop_seg(uint8_t s)
+{
+    if(play_flags & PA_TCSEGS) {
+        if(s) {
+            mySD0->setPlayLoop(false);
+        } else {
+            // As long as append is not implemented, 
+            // we can call stopAudio().
+            stopAudio();
+        }
+        return true;
+    }
+    return false;
 }
 
 /*
@@ -1368,9 +1351,10 @@ static int mp_findMaxNum(bool writeCache)
     return i;
 }
 
-void mp_makeShuffle(bool enable)
+bool mp_makeShuffle(bool enable)
 {
     int numMsx = aud_state.maxMusic + 1;
+    bool res = true;
 
     aud_state.mpShuffle = enable ? 1 : 0;
     saveShuffle();
@@ -1398,18 +1382,25 @@ void mp_makeShuffle(bool enable)
             */
         }
 
+    } else {
+
+        res = false;
+
     }
 
     #ifdef HAVE_MQTT
     mp_sendStatus();
     #endif
+
+    return res;
 }
 
-void mp_play(bool forcePlay)
+bool mp_play(bool forcePlay)
 {
     int oldIdx = mpCurrIdx;
 
-    if((csf & CSF_NOMUSIC) || isSignalPlaying()) return;
+    if((csf & CSF_NOMUSIC) || isSignalPlaying()) 
+        return false;
     
     do {
         if(mp_play_int(forcePlay)) {
@@ -1418,6 +1409,8 @@ void mp_play(bool forcePlay)
         mpCurrIdx++;
         if(mpCurrIdx > aud_state.maxMusic) mpCurrIdx = 0;
     } while(oldIdx != mpCurrIdx);
+
+    return true;
 }
 
 bool mp_stop(bool forceStatus)
@@ -1440,21 +1433,22 @@ bool mp_stop(bool forceStatus)
     return ret;
 }
 
-void mp_next(bool forcePlay)
+bool mp_next(bool forcePlay)
 {
-    mp_nextprev(forcePlay, true);
+    return mp_nextprev(forcePlay, true);
 }
 
-void mp_prev(bool forcePlay)
+bool mp_prev(bool forcePlay)
 {   
-    mp_nextprev(forcePlay, false);
+    return mp_nextprev(forcePlay, false);
 }
 
-static void mp_nextprev(bool forcePlay, bool next)
+static bool mp_nextprev(bool forcePlay, bool next)
 {
     int oldIdx = mpCurrIdx;
 
-    if((csf & CSF_NOMUSIC) || isSignalPlaying()) return;
+    if((csf & CSF_NOMUSIC) || isSignalPlaying()) 
+        return false;
     
     do {
         if(next) {
@@ -1468,6 +1462,8 @@ static void mp_nextprev(bool forcePlay, bool next)
             break;
         }
     } while(oldIdx != mpCurrIdx);
+
+    return true;
 }
 
 int mp_gotonum(int num, bool forcePlay)
@@ -1696,7 +1692,7 @@ static void mpren_looper(bool isSetup, bool checking, int fileNum)
 
 static bool mp_renameFilesInDir(bool isSetup)
 {
-    char fnbuf[20];
+    char fnbuf[32];
     char fnbuf3[32];
     char **a, **d;
     char *c;

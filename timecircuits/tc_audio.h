@@ -2,7 +2,7 @@
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
  * (C) 2021-2022 John deGlavina https://circuitsetup.us
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -12,46 +12,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #ifndef _TC_AUDIO_H
@@ -59,6 +55,7 @@
 
 // By default, use the volume knob
 #define DEFAULT_VOLUME 255
+#define DEFAULT_DIAGVOL 12
 #define VOL_LEVELS 21
 
 #define PA_CHECKNM 0x0000001
@@ -70,18 +67,20 @@
 #define PA_LINEOUT 0x0000040
 #define PA_INTSPKR 0x0000000
 #define PA_ISWAV   0x0000080
-// upper 8 bits all taken for key ID
 #define PA_KEYMASK 0x001ff00
 #define PA_DOORL   0x0000100
 #define PA_DOORR   0x0000200
 #define PA_LOOP    0x0020000
 #define PA_TCSEGS  0x0040000
+#define PA_DIAGVOL 0x0080000
 #define PA_SIGNAL  0x0100000
 #define PA_ALARM   0x0200000
 #define PA_REM     0x0400000
 #define PA_TMR     0x0800000
 #define PA_MUSIC   0x1000000
+#define PA_HIPRI   0x2000000
 #define PA_SIGMASK (PA_SIGNAL|PA_ALARM|PA_REM|PA_TMR)
+#define PA_PRIMASK (PA_HIPRI)
 
 void  audio_setup();
 void  audio_lookup_files();
@@ -94,7 +93,8 @@ void     play_file(const char *audio_file, uint32_t flags, float volumeFactor = 
 uint32_t play_keypad_sound(char key);
 void     play_hour_sound(int hour);
 void     play_beep();
-void     play_key(int k, uint32_t preDTMFkp);
+bool     have_key_sound(int k);
+bool     play_key(int k, uint32_t preDTMFkp);
 void     play_door_snd(int doorNum, int state, uint32_t doorFlags);
 void     play_ts_snd(int16_t *s);
 
@@ -116,14 +116,15 @@ bool     isUISignalPlaying();
 void  stopAudio();
 void  stop_key();
 void  stopAlarm(bool force);
+bool  stop_seg(uint8_t s);
 
 void  mp_init(bool isSetup = false);
-void  mp_play(bool forcePlay = true);
+bool  mp_play(bool forcePlay = true);
 bool  mp_stop(bool forceStatus = false);
-void  mp_next(bool forcePlay = false);
-void  mp_prev(bool forcePlay = false);
+bool  mp_next(bool forcePlay = false);
+bool  mp_prev(bool forcePlay = false);
 int   mp_gotonum(int num, bool force = false);
-void  mp_makeShuffle(bool enable);
+bool  mp_makeShuffle(bool enable);
 int   mp_checkForFolder(int num);
 int   mp_get_currently_playing();
 #ifdef HAVE_MQTT
@@ -138,6 +139,7 @@ typedef struct {
     int mpShuffle;
 } Aud_State;
 extern Aud_State aud_state;
+extern uint8_t dialogVol;
 
 extern int  volumePin;
 
@@ -154,7 +156,9 @@ extern char id3track[];
 extern bool haveLineOut;
 extern bool useLineOut;
 
-#define TCC_VER 2
+#define TCC_VER 4
+#define TCC_DC_UNAVAIL 737
+#define TCC_DC_BASE 738
 extern bool haveTCC;
 
 extern unsigned int beepLvlIdx;

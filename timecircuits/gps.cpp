@@ -1,7 +1,7 @@
 /*
  * -------------------------------------------------------------------
  * CircuitSetup.us Time Circuits Display
- * (C) 2022-2026 Thomas Winischhofer (A10001986)
+ * (C) 2022-2027 Thomas Winischhofer (A10001986)
  * https://github.com/realA10001986/Time-Circuits-Display
  * https://tcd.out-a-ti.me
  * This code was written without the use of artificial intelligence.
@@ -13,46 +13,42 @@
  * -------------------------------------------------------------------
  * License: Modified MIT NON-AI
  * 
- * Permission is hereby granted, free of charge, to any person 
- * obtaining a copy of this software and associated documentation 
- * files (the "Software"), to deal in the Software without restriction, 
- * including without limitation the rights to use, copy, modify, 
- * merge, publish, distribute, sublicense, and/or sell copies of the 
- * Software, and to permit persons to whom the Software is furnished to 
- * do so, subject to the following conditions:
+ * Permission is hereby granted, free of charge, to any person or entity
+ * obtaining copy of this software and associated documentation files 
+ * (the "Software"), to deal in the Software without restriction, including 
+ * without limitation the rights to use, copy, modify, merge, publish, 
+ * distribute, sublicense, and/or sell copies of the Software, and to 
+ * permit persons to whom the Software is furnished to do so, subject to 
+ * the following conditions:
  *
- * The above copyright notice and this permission notice shall be 
- * included in all copies or substantial portions of the Software.
+ * 1. The above copyright notice and this permission notice in its entirety 
+ *    shall be included in all copies or substantial portions of the Software.
+ *
+ * 2. Links inside the Software pointing to the original source must not be
+ *    changed or removed.
+ *
+ * 3. The Software and any modifications made to it may not be used for the
+ *    purpose of training or improving machine learning algorithms, including
+ *    but not limited to artificial intelligence, natural language processing, 
+ *    or data mining. This condition applies to any derivatives, modifications, 
+ *    or updates based on the Software code. Any usage of the Software in an 
+ *    AI-training dataset is considered a breach of this License.
+ *
+ * 4. The Software may not be included in any dataset used for training or
+ *    improving machine learning algorithms, including but not limited to 
+ *    artificial intelligence, natural language processing, or data mining.
+ *
+ * 5. Any person or organization found to be in violation of these restrictions
+ *    will be subject to legal action and may be held liable for any damages
+ *    resulting from such use.
  * 
- * Links inside the Software pointing to the original source must not 
- * be changed or removed.
- *
- * In addition, the following restrictions apply:
- * 
- * 1. The Software and any modifications made to it may not be used 
- * for the purpose of training or improving machine learning algorithms, 
- * including but not limited to artificial intelligence, natural 
- * language processing, or data mining. This condition applies to any 
- * derivatives, modifications, or updates based on the Software code. 
- * Any usage of the Software in an AI-training dataset is considered a 
- * breach of this License.
- *
- * 2. The Software may not be included in any dataset used for 
- * training or improving machine learning algorithms, including but 
- * not limited to artificial intelligence, natural language processing, 
- * or data mining.
- *
- * 3. Any person or organization found to be in violation of these 
- * restrictions will be subject to legal action and may be held liable 
- * for any damages resulting from such use.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
- * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
- * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ * 6. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ *    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
+ *    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
+ *    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY 
+ *    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, 
+ *    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE 
+ *    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
 #include "tc_global.h"
@@ -66,7 +62,7 @@
 
 // For deeper debugging
 #ifdef TC_DBG_GPS
-#define TC_DBG_PRINT_NMEA
+//#define TC_DBG_PRINT_NMEA
 //#define GPS_SPEED_SIMU
 #endif
 
@@ -337,7 +333,7 @@ bool tcGPS::begin(int numTypes, int opMode, int speedRate, int bootMode,
     freqLive = GPSSetup[_initIdx].uf * 2;
 
     #ifdef TC_DBG_GPS
-    Serial.printf("GPS: Update rates %d / %d\n", freqNonLive, freqLive);
+    Serial.printf("GPS: Update rates %d / %d\n", (int)freqNonLive, freqLive);
     #endif
 
     // Configure receiver
@@ -387,7 +383,8 @@ bool tcGPS::begin(int numTypes, int opMode, int speedRate, int bootMode,
             }
         } while(i2clen--);
         // The old data is ... old. Start fresh.
-        _haveDateTime = _haveDateTime2 = _haveSpeed = _havePos = fix = false;
+        _curTS = _curTS2 = _curposTS = _curspdTS = 0;
+        fix = false;
         break;
     default:
         return false;
@@ -424,7 +421,7 @@ void tcGPS::setupGPSRate(int opMode)
         }
 
         // Invalidate time stamp, we don't know its age after switching rate
-        _haveDateTime = _haveDateTime2 = false;
+        _curTS = _curTS2 = 0;
 
     }
 
@@ -450,7 +447,7 @@ void tcGPS::loop(bool doDelay)
 
     #ifdef TC_DBG_GPS
     if((DBGloopCnt++) % 10 == 0) {
-        Serial.printf("readAndParse took %d ms\n", millis()-myNow);
+        Serial.printf("readAndParse took %d ms\n", (int)(millis()-myNow));
     }
     #endif
 
@@ -458,37 +455,38 @@ void tcGPS::loop(bool doDelay)
 
     // Speed "simulator" for debugging
     #ifdef GPS_SPEED_SIMU
-    _haveSpeed = true;        
     _curspdTS = myNow;
-
+    /*
     if(myNow - _lastDbgPoll > 300) {
         _lastDbgPoll = myNow;
         _speed += _dbgAdd;
         if(_speed == 87) _dbgAdd = -1;
         else if(_speed == 0) _dbgAdd = +1;
     }
+    */
+    _speed = 99;
     #endif
 
     // Expire time/date info after 15 minutes
-    if(_haveDateTime && (myNow - _curTS >= 15*60*1000))
-        _haveDateTime = false;
-    if(_haveDateTime2 && (myNow - _curTS2 >= 15*60*1000))
-        _haveDateTime2 = false;
+    if(_curTS && (myNow - _curTS >= 15*60*1000))
+        _curTS = 0;
+    if(_curTS2 && (myNow - _curTS2 >= 15*60*1000))
+        _curTS2 = 0;
 
     // Expire speed info after 2 seconds
-    if(_haveSpeed && (myNow - _curspdTS >= 2000))
-        _haveSpeed = false;
+    if(_curspdTS && (myNow - _curspdTS >= 2000))
+        _curspdTS = 0;
 
     // Expire pos info after 5 minutes
-    if(_havePos && (myNow - _curposTS >= 5*60*1000))
-        _havePos = false;
+    if(_curposTS && (myNow - _curposTS >= 5*60*1000))
+        _curposTS = 0;
 
     // Read Quectel firmware version
     if(!triedQ && *model) {
+        triedQ = true;
         if((*model == 'Q') && ((model[3] & ~0x20) == 'C')) {
             sendCommand(NULL, "$PQVERNO,R*3F");
         }
-        triedQ = true;
     }
 }
 
@@ -507,7 +505,7 @@ void tcGPS::readGPSBuffer(int times, bool doDelay)
  */
 int tcGPS::getSpeed()
 {
-    if(_haveSpeed) {
+    if(_curspdTS) {
       
         #ifdef GPS_SPEED_SIMU
         
@@ -547,7 +545,7 @@ int tcGPS::getSpeed()
  */
 bool tcGPS::getDateTime(struct tm *timeinfo, unsigned long *fixAge, unsigned long updInt)
 {   
-    if(_haveDateTime) {
+    if(_curTS) {
 
         timeinfo->tm_mday = AToI2(&_curDate[0]);
         timeinfo->tm_mon  = AToI2(&_curDate[3]) - 1;
@@ -569,12 +567,12 @@ bool tcGPS::getDateTime(struct tm *timeinfo, unsigned long *fixAge, unsigned lon
             timeinfo->tm_hour,
             timeinfo->tm_min,
             timeinfo->tm_sec,
-            *fixAge);
+            (int)*fixAge);
         #endif
 
         return true;
 
-    } else if(_haveDateTime2) {
+    } else if(_curTS2) {
         
         timeinfo->tm_mday = AToI2(&_curDate2[0]);
         timeinfo->tm_mon  = AToI2(&_curDate2[2]) - 1;
@@ -603,7 +601,7 @@ bool tcGPS::getDateTime(struct tm *timeinfo, unsigned long *fixAge, unsigned lon
             timeinfo->tm_hour,
             timeinfo->tm_min,
             timeinfo->tm_sec,
-            *fixAge);
+            (int)*fixAge);
         #endif
 
         return true;
@@ -666,7 +664,7 @@ bool tcGPS::setDateTime(struct tm *timeinfo)
 
 const char *tcGPS::getPos(bool& cur)
 {
-    if(_havePos) {
+    if(_curposTS) {
         cur = fix;
         return _curPos;
     }
@@ -834,7 +832,6 @@ bool tcGPS::parseNMEA(char *nmea, unsigned int len, unsigned long nmeaTS)
         if(i && i < 16) {
             while(i--) *bufp++ = *t++;
             *bufp = 0;
-            _haveSpeed = true;
             _curspdTS = nmeaTS;
         }
         break;
@@ -853,13 +850,12 @@ bool tcGPS::parseNMEA(char *nmea, unsigned int len, unsigned long nmeaTS)
         if(!fix) return true;
 
         // We only use the RMC time if there is no ZDA.
-        if(!_haveDateTime) {
+        if(!_curTS) {
             t = idx[0];
             copy8chars(_curTime2, t);       // 6 needed, 8 faster
             _curFrac2 = getFracs(t + 6);
             copy8chars(_curDate2, idx[8]);  // 6 needed, 8 faster
             _curTS2 = nmeaTS;
-            _haveDateTime2 = true;
         }
         
         t = idx[6];
@@ -867,7 +863,6 @@ bool tcGPS::parseNMEA(char *nmea, unsigned int len, unsigned long nmeaTS)
         if(i && i < 16) {
             while(i--) *bufp++ = *t++;
             *bufp = 0;
-            _haveSpeed = true;
             _curspdTS = nmeaTS;
         }
 
@@ -877,10 +872,9 @@ bool tcGPS::parseNMEA(char *nmea, unsigned int len, unsigned long nmeaTS)
             bufp = _curPos;
             while(i--) *bufp++ = *t++;
             *bufp = 0;
-            _havePos = true;
             _curposTS = nmeaTS;
         } else {
-            _havePos = false;
+            _curposTS = 0;
         }
         
         break;
@@ -903,8 +897,7 @@ bool tcGPS::parseNMEA(char *nmea, unsigned int len, unsigned long nmeaTS)
             _curFrac = getFracs(t + 6);
             copy12chars(_curDate, idx[1]);  // 10 needed, 12 faster
             _curTS = nmeaTS;
-            _haveDateTime = true;
-            _haveDateTime2 = false;
+            _curTS2 = 0;
         }
         break;
 
