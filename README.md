@@ -38,7 +38,7 @@ Features include
   - ["Time-cycling"](#time-cycling): Movie-accurate time travel times displayed in *destination time* and *last time departed* displays, and cycled in configurable interval
   - [Exhibition mode](#exhibition-mode): Show a fixed time in *Present Time* display instead of a running clock. Helpful for filming or museums.
 - Network capabilities:
-  - Advanced network-accessible [Web Portal](#the-web-portal) for <!--remote control and-->setup (http://timecircuits.local)
+  - Advanced network-accessible [Web Portal](#the-web-portal) for remote control and setup (http://timecircuits.local)
   - [Wireless communication](#connecting-props-wirelessly-bttf-network-bttfn) with compatible props such as CircuitSetup's [Flux Capacitor](https://circuitsetup.us/product/flux-capacitor-light-sound-kit/) and [SID](https://circuitsetup.us/product/delorean-time-machine-status-indicator-display-sid/), as well as the [Dash Gauges](https://circuitsetup.us/product/delorean-time-machine-dash-gauge-control-board/), [VSR](https://vsr.out-a-ti.me) and modified [Futaba Remote Control](https://circuitsetup.us/product/futaba-remote-stanley-display-wireless-control-kit/), for synchronized Time Travel sequences, replaying movie scenes, mutual remote control, and more. No need for even more wires in your Delorean.
   - [Home Assistant](#home-assistant--mqtt) (MQTT) support for sending and displaying messages, remote controlling and more.
   - Easy [firmware updates](#firmware-installation--firmware-update) over-the-air. No need to send in stuff for firmware updates, it's the 2020s after all.
@@ -64,28 +64,11 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 
 #### What's new in version 4.01?
 
-Version 4.01 will be released in the first week of January 2027. Installing 4.00 in the meantime is recommended to simplify the update process to 4.01.
-<!--
 - A new feature of the Web Portal named "[Dash Board](#the-dash-board)" for remote controlling the TCD is introduced.
 - The TCD, together with other BTTFN-props, can play "[Dialogs]()". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820. All BTTFN-connected props must be updated to firmware version 2.01 for this feature to work.
 - You can have a personalized intro upon startup
 - Keypad commands 111-117 do no longer toggle the respective mode but instead always enable it. 110 resets the display mode to default.
 - Minor code enhancements and fixes: Display of snooze time when alarm is silenced through ENTER; restore correct GPS nav display mode after reboot; etc)
--->
-
-#### What's new in version 4.00?
-
-- GPS speed logic change: "Display GPS speed" and "Provide GPS speed to BTTFN clients" Web Portal options are gone. User can now switch between _Evaluate GPS speed_ and _Do not evaluate GPS Speed_ on-the-fly through keypad command ```8```. This toggles between (a) displaying GPS speed on speedo as well as sending it to BTTFN clients, and (b) using a rotary encoder, displaying "0", temperature, or switching the speedo off, depending on hardware configuration and other option settings.
-- If GPS does not have a fix, the speedo will display "-" permanently (and no longer switch to "0" after a while). To avoid this, issue keypad command ```8``` to switch away from GPS speed.
-- The former GPS speed "Update rate" selector is now labeled "GPS speed" and got a "disabled" option item which allows categorically disable GPS speed (which should be done in case of a permanently stationary installation to avoid polling the GPS receiver unnecessarily frequently).
-- GPS: Keypad commands ```950```/```951``` disable/enable the GPS fix indicator in the present time's year field. Defaults to on.
-- GPS: Keypad menu now has an item that shows if a GPS receiver has been detected during boot.
-- Fix for undetected GPS receivers on very long cables.
-- Re-arrange WiFi Configuration page for a better user experience
-- Remap "show weekday of current present time's date" keypad command to more handy ```3``` (instead of rather unintuitive 39).
-- Keypad command ```1971159357```, when entered twice, resets all settings to factory defaults.
-- Sound-pack uploads are done through the _top_ file selector on the "Update & Upload" page, and no longer through the bottom one. The bottom one is for custom mp3 file upload only.
-- **Future firmware updates may only consist of one single file instead of "main firmware" plus "sound-pack". Firmware updates will require an SD card. In order to update to versions beyond 4.00, version 4.00 must be installed first.**
 
 ## Initial Setup
 
@@ -113,16 +96,11 @@ Setting actual time:
 - If the TCD is going to be connected to a WiFi network with internet access as described below, it will receive time information through NTP (network time protocol). No user interaction is required.
 - Otherwise please set your local time through the [keypad menu](#how-to-set-the-real-time-clock-rtc).
 
-<!--
 #### Firmware Update
 
 If your factory-fresh TCD came without an SD card, the next step is to update the TCD's firmware. This step is required because the firmware contains audio data that does not fit entirely into the TCD's built-in flash memory and needs to be installed on the SD card.
 
 The firmware update process is straight forward and only consists of uploading a file through the Web Portal. Please see [here](#firmware-installation--firmware-update) for instructions.
--->
-#### Sound-pack re-installation
-
-If your factory-fresh TCD came without an SD card, the next step is to re-install the sound-pack. The reason for this is that the sound-pack does not entirely fit into the device's flash memory and parts of it need to be installed on your SD card. Please see [here](#sound-pack-installation) for instructions.
 
 #### WiFi Setup
 
@@ -165,7 +143,7 @@ After completing these steps, your TCD is ready for use; you can also continue c
 
 ## The Web Portal
 
-The "Web Portal" is the TCD's configuration website. <!-- It features a Dash Board for remote control and provides pages to configure your TCD. -->
+The "Web Portal" is the TCD's website. It features a Dash Board for remote control and provides pages to configure your TCD.
 
 | ![The Web Portal](img/cpm.png) |
 |:--:| 
@@ -192,8 +170,7 @@ It can be accessed as follows:
   >If connecting to http://timecircuits.local fails due to a name resolution error, you need to find out the TCD's IP address: Hold ```ENTER``` on the TCD's keypad for 2 seconds, then repeatedly  press ```8``` until "NETWORK" is shown, then press ```5```. The TCD will show its current IP address. Then, on your handheld or computer, navigate to http://a.b.c.d (a.b.c.d being the IP address as shown on the display) in order to enter the Web Portal.
 </details>
 
-In the main menu, click on "Settings" or "Peripherals" to configure your TCD.
-<!-- The main menu allows accessing the Dash Board as well as four pages to configure your TCD.-->
+The main menu allows accessing the Dash Board as well as four pages to configure your TCD.
 
 | [<img src="img/cps-frag.png">](img/cp_setup.png) |
 |:--:| 
@@ -397,7 +374,7 @@ If Auto-Snooze is enabled, and the user does not react to the alarm with the ```
 
 While on snooze, the _Present time_'s minute's dot blinks and the alarm can be canceled by keypad command ```12```.
 
-Alarms can also be stopped or put into snooze through [Home Assistant](#home-assistant--mqtt) (```ALARM_STOP```, ```ALARM_SNOOZE```). <!-- db -->
+Alarms can also be stopped or put into snooze through the Dash Board and [Home Assistant](#home-assistant--mqtt) (```ALARM_STOP```, ```ALARM_SNOOZE```).
 
 A [substitution](#sound-substitution) alarm sound file will be played once. If it is considerably shorter than two minutes, it can be "looped". However, it is stopped after two minutes.
 
@@ -528,7 +505,6 @@ See [here](#keypad-reference) for a list of controls of the music player.
 
 While the music player is playing music, most sound effects are disabled/muted, such as keypad sounds, sound-on-the-hour, sounds for switching on/off the alarm and night-mode. Initiating a time travel stops the music player, as does activating the keypad menu. The alarm, the reminder and the count-down timer will sound as usual and stop the music player.
 
-<!--
 ## Dialogs
 
 As a pure fun feature, the TCD can orchestrate and play "Dialogs". Dialogs are short audio clips which are played through the TCD and a selection of BTTFN-connected props. SID sometimes takes part by showing a brief text message.
@@ -549,8 +525,8 @@ Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
 - Fake Power Control: In order to control fake power through the Dash Board, you first need to click "Take over" to transfer control over fake power to the Dash Board. Afterwards, "on" and "off" will switch fake power on or off. "Release" releases fake power control to the previous authority, such as a TFC switch. Note that the Dash Board is on the same authority level as MQTT; when the Dash Board has fake power control, so does MQTT, and vice versa. A Futaba Remote, when taking control over fake power, will overrule the Dash Board.
+- TT_OUT control: These buttons are disabled if the option (TT_OUT) __is controlled by commands 900/901__ is not set.
 
--->
 ## Keypad reference
 
 In the following, "pressing" means briefly pressing a key, "holding" means keeping the key pressed for 2 seconds or longer.
@@ -715,12 +691,10 @@ In the following, "pressing" means briefly pressing a key, "holding" means keepi
      <td align="left">Send pre-configured <a href="#send-messages">HA/MQTT</a> messages</td>
      <td align="left"><code>600</code> - <code>609</code>&#9166;</td>
     </tr>
-    <!--
    <tr>
      <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
      <td align="left"><code>800</code> - <code>820</code>&#9166;</td>
     </tr>
-  -->
     <tr>
      <td align="left">Set <a href="#connecting-props-by-wire">TT OUT</a> LOW / HIGH</td>
      <td align="left"><code>900</code>&#9166; / <code>901</code>&#9166;</td>
@@ -1461,14 +1435,12 @@ To update the firmware of your TCD
 - select the downloaded firmware file in the _top_ file selector, and
 - click on *Update*.
 
-<!--
 <details>
 <summary>Firmware update without WiFi</summary>
-You can also update the firmware of your TCD without using WiFi, by means of an SD card. <i>Your TCD must be running firmware 4.01 or later for this procedure.</i>
-- Copy the firmware file to the SD card and rename it to __tcdfw.bin__,
-- put the card in the slot and power up.
+You can also update the firmware of your TCD without using WiFi, by means of an SD card. <i>Your TCD must be running firmware 4.01 or later for this procedure.</i><br>
+- Copy the firmware file to the SD card and rename it to <b>tcdfw.bin</b>__,<br>
+- put the card in the slot and power up.<br>
 </details>
--->
 
 <details>
 <summary>Installing on a fresh ESP32...</summary>
@@ -1485,11 +1457,10 @@ To reset your TCD to factory default settings, enter keypad command ```197115935
 
 ### Main page
 
-<!--
 ##### &#9193; Dash Board
 
 This enters the [Dash Board](#the-dash-board).
--->
+
 ##### &#9193; WiFi Configuration
 
 This leads to the [WiFi configuration page](#wifi-configuration)
@@ -1598,9 +1569,8 @@ See [here](#wifi-power-saving-features)
 ##### &#9193; Play intro
 
 Selects whether the animated intro should be played upon power-up.
-<!-- 
 
-If you put your name into the text field below, the TCD will greet you personally on power-up.-->
+If you put your name into the text field below, the TCD will greet you personally on power-up.
 
 ##### &#9193; Beep mode
 
@@ -1696,7 +1666,7 @@ This allows choosing between standard/legacy or extended [alarm function](#alarm
 
 This enables the Snooze function. If enabled, (briefly) pressing ```ENTER``` while the alarm sounds activates a repeated alarm after a selectable time period ("Snooze Time"). 
 
-A currently sounding alarm can also be put into snooze through <!--the Dash Board or-->MQTT command ```ALARM_SNOOZE```.
+A currently sounding alarm can also be put into snooze through the Dash Board or MQTT command ```ALARM_SNOOZE```.
 
 ##### &#9193; Snooze Time
 
@@ -1708,7 +1678,7 @@ If this is checked, and the user does not react to an alarm by either pressing o
 
 ##### &#9193; Loop user-provided Alarm sound
 
-The alarm plays for 2 minutes. If the alarm sound is [substituted](#sound-substitution) by a user-provided mp3 file, this option allows looping it, which is useful if it is considerably shorter than two minutes. Note that you can only snooze or disable the alarm using the ```ENTER``` button while the alarm sounds. Afterwards the alarm can only be stopped through keypad command ```12``` <!--, the Dash Board -->or MQTT command ```ALARM_STOP``` if snooze is enabled.
+The alarm plays for 2 minutes. If the alarm sound is [substituted](#sound-substitution) by a user-provided mp3 file, this option allows looping it, which is useful if it is considerably shorter than two minutes. Note that you can only snooze or disable the alarm using the ```ENTER``` button while the alarm sounds. Afterwards the alarm can only be stopped through keypad command ```12```, the Dash Board or MQTT command ```ALARM_STOP``` if snooze is enabled.
 
 #### <ins>Night-mode</ins>
 
@@ -1984,9 +1954,8 @@ The backchannel is used/required by the A10001986 [Lou's Cafe Jukebox](https://j
 
 This option selects whether HA should be in control of Fake-Power at startup or not. If this is checked, the TCD assumes HA has control of Fake-Power, overruling a ("TFC") Fake-Power switch. If this is unchecked, Fake-Power control remains with the switch (if connected), and HA can take over only after sending ```POWER_CONTROL_ON```.
 
-<!-- 
 > [!INFO]
-> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "Take Over" or "Release" on the Dash Board has the same effect as sending ```POWER_CONTROL_ON``` or ```POWER_CONTROL_OFF``` through MQTT.-->
+> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "Take Over" or "Release" on the Dash Board has the same effect as sending ```POWER_CONTROL_ON``` or ```POWER_CONTROL_OFF``` through MQTT.
 
 ##### &#9193; Wait for POWER_ON at startup
 
@@ -1998,9 +1967,8 @@ If this option is unchecked, the TCD starts without waiting.
 
 Note: If both this and the option *__HA controls Fake-Power at startup__* are checked, the TCD will switch Fake-Power on if a connection to the broker can't be established within 45 seconds after booting. Keypad command ```996``` can be then used to switch off HA Fake-Power control.
 
-<!-- 
 > [!INFO]
-> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "ON" or "OFF" on the Dash Board has the same effect as sending ```POWER_ON``` or ```POWER_OFF``` through MQTT.-->
+> The Web Portal's Dash Board is on the same level as HA/MQTT as regards fake power control. Clicking "ON" or "OFF" on the Dash Board has the same effect as sending ```POWER_ON``` or ```POWER_OFF``` through MQTT.
 
 ##### &#9193; Message/Topic for 60x
 
