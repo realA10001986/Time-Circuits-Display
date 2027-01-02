@@ -526,7 +526,7 @@ Remarks:
 - A red "X" after clicking a button means a feature is unavailable at the time or the action failed.
 - If you see a padlock and a "reload" symbol, the Dash Board is locked and you need to reload the page in order to unlock it. 
 - Fake Power Control: In order to control fake power through the Dash Board, you first need to click "Take over" to transfer control over fake power to the Dash Board. Afterwards, "on" and "off" will switch fake power on or off. "Release" releases fake power control to the previous authority, such as a TFC switch. Note that the Dash Board is on the same authority level as MQTT; when the Dash Board has fake power control, so does MQTT, and vice versa. A Futaba Remote, when taking control over fake power, will overrule the Dash Board.
-- TT_OUT control: These buttons are disabled if the option (TT_OUT) __is controlled by commands 900/901__ is not set.
+- TT_OUT control: These buttons are disabled if the option (TT_OUT) **_is controlled by commands 900/901_** is not set.
 
 ## Keypad reference
 
@@ -1260,7 +1260,7 @@ The TCD can be controlled through messages sent to topic **bttf/tcd/cmd**. Suppo
 - ```POWER_CONTROL_OFF```: Release Fake-Power control
 - ```POWER_ON```, ```POWER_OFF```: Switch Fake-Power on or off, respectively.
 - ```DIALOG_x```: Play [Dialog](#dialogs) (x=0-3).
-- ```TTOUT_HIGH```, ```TTOUT_LOW```: Switch TT_OUT. Only if option [TT_OUT] __is controlled by commands 900/901__ is set.
+- ```TTOUT_HIGH```, ```TTOUT_LOW```: Switch TT_OUT. Only if option [TT_OUT] **_is controlled by commands 900/901_** is set.
 - ```INJECT_x```: See immediately below.
 
 #### The INJECT_x command
