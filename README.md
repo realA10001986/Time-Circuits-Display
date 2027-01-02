@@ -692,7 +692,7 @@ In the following, "pressing" means briefly pressing a key, "holding" means keepi
      <td align="left"><code>600</code> - <code>609</code>&#9166;</td>
     </tr>
    <tr>
-     <td align="left">Select volume for <a href="dialogs">Dialogs</a></td>
+     <td align="left">Select volume for <a href="#dialogs">Dialogs</a></td>
      <td align="left"><code>800</code> - <code>820</code>&#9166;</td>
     </tr>
     <tr>
