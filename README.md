@@ -1849,6 +1849,8 @@ Selects a delay (in milliseconds) from when pressing the external time travel bu
 
 If this option is checked, the state of the TT-OUT pin can be controlled by keypad commands ```900``` (off) and ```901``` (on).
 
+Using the Dash Board to switch TT_OUT as well as MQTT commands ```TTOUT_HIGH```/```TTOUT_LOW``` require this option to be checked.
+
 *__Power-up state HIGH:__* If this is checked, the pin will be set HIGH immediately upon power-up. Otherwise it will remain LOW.
 
 ##### &#9193; signals time travel
