@@ -61,13 +61,17 @@
 #define WM_EVB_STACONN      (1<<7)
 
 // Flags for HTML Head generation
-#define incGFXMSG  0x01
-#define incQI      0x02
-#define incSET     0x04
-#define incUPL     0x08
-#define incSTA     0x10
-#define incC80     0x20
-#define incUPLF    0x40
+#define incGFXMSG  0x001
+#define incQI      0x002
+#define incSET     0x004
+#define incUPL     0x008
+#define incSTA     0x010
+#define incC80     0x020
+#define incUPLF    0x040
+#define incDASH    0x080
+#ifdef WM_DASH_HEADLESS
+#define skipHeader 0x100
+#endif
 
 #define STRLEN(x) (sizeof(x)-1)
 
@@ -105,19 +109,19 @@ static int mystrstr(const char *s1, const char *s2)
  * --------------------------------------------------------------------------------
  **********************************************************************************/
 
-WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *defaultValue, unsigned int length, uint8_t flags)
+WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *sourceValue, unsigned int length, uint8_t flags)
 {
-    init(label, defaultValue, length, NULL, flags);
+    init(label, sourceValue, length, NULL, flags);
 }
 
-WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *defaultValue, unsigned int length, const char *custom, uint8_t flags)
+WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *sourceValue, unsigned int length, const char *custom, uint8_t flags)
 {
-    init(label, defaultValue, length, custom, flags);
+    init(label, sourceValue, length, custom, flags);
 }
 
-WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *defaultValue, const char *custom, uint8_t flags)
+WiFiManagerParameter::WiFiManagerParameter(const char *label, const char *sourceValue, const char *custom, uint8_t flags)
 {
-    init(label, defaultValue, 1, custom, flags);
+    init(label, sourceValue, 1, custom, flags);
 }
 
 WiFiManagerParameter::WiFiManagerParameter(const char *custom, uint8_t flags)
@@ -134,28 +138,30 @@ WiFiManagerParameter::~WiFiManagerParameter()
 {
     // Rule: Do not, EVER, destroy a WiFiManagerParameter.
 
-    if(_id >= 0 && _value != NULL) {
+    if(_id >= 0 && (!(_flags & WFM_IS_CHKBOX)) && _value) {
         delete[] _value;
         _value = NULL;
-    }
 
-    _length = 0;
+        _length = 0;
+    }
 }
 
-void WiFiManagerParameter::init(const char *label, const char *defaultValue, unsigned int length, const char *custom, uint8_t flags)
+void WiFiManagerParameter::init(const char *label, const char *sourceValue, unsigned int length, const char *custom, uint8_t flags)
 {
     _id             = 0;
     _label          = label;
     _flags          = flags;
     _customHTML     = custom;
-    _source         = defaultValue;
+    _source         = sourceValue; // Must not be NULL
 
-    if(flags & WFM_IS_CHKBOX) length = 1;
+    if(flags & WFM_IS_CHKBOX) {
+        _value  = _cbVal;
+    } else {
+        _length = length;
+        _value  = new char[length + 1];
+    }
 
-    _length = length;
-    _value  = new char[_length + 1];
-
-    updateValue();
+    setValue(NULL);
 }
 
 void WiFiManagerParameter::initC(const char *custom, const char *(*CustomHTMLGenerator)(const char *, int), uint8_t flags)
@@ -174,19 +180,14 @@ void WiFiManagerParameter::setValue(const char *newValue)
     if(_id < 0)
         return;
 
-    memset(_value, 0, _length + 1); // +1 for 0-term
-    if(newValue) {
-        if(_flags & WFM_IS_CHKBOX) {
-            _value[0] = (*newValue == '0') ? '0' : '1';
-        } else {
-            strncpy(_value, newValue, _length);
-        }
+    const char *nv = newValue ? newValue : _source;
+    if(_flags & WFM_IS_CHKBOX) {
+        _length = 0;    // clear unionized char[2] array
+        _cbVal[0] = (*nv == '0') ? '0' : '1';
+    } else {
+        memset(_value, 0, _length + 1); // +1 for 0-term
+        strncpy(_value, nv, _length);
     }
-}
-
-void WiFiManagerParameter::updateValue()
-{
-    setValue(_source);
 }
 
 /**********************************************************************************
@@ -205,7 +206,9 @@ WiFiManager::WiFiManager()
 void WiFiManager::WiFiManagerInit()
 {
     for(int i = 0; i < WM_PARAM_ARRS; i++) {
+        _paramsCount[i] = 0;
         _max_params[i] = WIFI_MANAGER_MAX_PARAMS;
+        _params[i] = NULL;
     }
 
     memset(_ssid, 0, sizeof(_ssid));
@@ -213,6 +216,9 @@ void WiFiManager::WiFiManagerInit()
     memset(_bssid, 0, sizeof(_bssid));
     memset(_apName, 0, sizeof(_apName));
     memset(_apPassword, 0, sizeof(_apPassword));
+    #ifdef WM_UPLOAD
+    memset(_sndContName, 0, sizeof(_sndContName));
+    #endif
     _title = S_brand;
 }
 
@@ -283,7 +289,7 @@ void WiFiManager::updateParameters(int idx)
 {
     if(_paramsCount[idx] > 0) {
         for(int i = 0; i < _paramsCount[idx]; i++) {
-            if(_params[idx][i]) _params[idx][i]->updateValue();
+            if(_params[idx][i]) _params[idx][i]->setValue(NULL);
         }
     }
 }
@@ -651,10 +657,19 @@ uint8_t WiFiManager::waitForConnectResult(bool haveStatic, unsigned long timeout
         } else if(status == WL_CONNECTED) {
 
             // WL_CONNECTED means "connected to AP, IP address obtained"
-            // No point in waiting for the event
-            //if(!haveStatic) {
-            //    waitEvent(WM_EVB_GOTIP, 5000);
-            //}
+            // So there would be no point in waiting for the event.
+            // Or maybe there is...?
+            if(!haveStatic) {
+                if(!waitEvent(WM_EVB_GOTIP, 5000)) {
+                    #ifdef _A10001986_DBG
+                    Serial.println("GOTIP timed out");
+                    #endif
+                    WiFi.disconnect();
+                    waitEvent(WM_EVB_DISCONNECTED, 2000);
+                    waitTimedOut = DHCPtimeout = true;
+                    return WL_DISCONNECTED;
+                }
+            }
 
             return status;
         }
@@ -987,6 +1002,10 @@ void WiFiManager::setupHTTPServer()
     #endif
     server->on(R_update,     std::bind(&WiFiManager::handleUpdate, this));
     server->on(R_updatedone, HTTP_POST, std::bind(&WiFiManager::handleUpdateDone, this), std::bind(&WiFiManager::handleUpdating, this));
+    #ifdef WM_DASH
+    server->on(R_dash,       std::bind(&WiFiManager::handleDash, this));
+    server->on(R_dcmd,       HTTP_POST, std::bind(&WiFiManager::handleDashCmd, this));
+    #endif
 
     server->onNotFound(std::bind(&WiFiManager::handleNotFound, this));
 
@@ -1024,7 +1043,7 @@ void WiFiManager::setupMDNS()
         Serial.println("setupMDNS() called despite already started");
     }
     #endif
-    if(MDNS.begin(_hostname)) {
+    if(*_hostname && MDNS.begin(_hostname)) {
         MDNS.addService("http", "tcp", 80);
         _mdnsStarted = true;
         _mdnsGoodBye = false;
@@ -1407,13 +1426,24 @@ unsigned int WiFiManager::getHTTPHeadLength(const char *title, uint32_t incFlags
     if(incFlags & incUPL) {
         bufSize += STRLEN(HTTP_SCRIPT_UPL) + STRLEN(HTTP_STYLE_UPL);
     }
+    #ifdef WM_DASH
+    if(incFlags & incDASH) {
+        bufSize += STRLEN(HTTP_SCRIPT_DASH) + 4 + STRLEN(HTTP_STYLE_DASH);
+    }
+    #endif
 
     if(_customHeadElement) {
         bufSize += strlen(_customHeadElement);
     }
     bufSize += STRLEN(HTTP_HEAD_END);
 
-    bufSize += calcTitleLen(title);
+    #ifdef WM_DASH_HEADLESS
+    if(!(incFlags & skipHeader)) {
+    #endif
+        bufSize += calcTitleLen(title);
+    #ifdef WM_DASH_HEADLESS
+    }
+    #endif
 
     return bufSize;
 }
@@ -1443,6 +1473,14 @@ void WiFiManager::getHTTPHeadNew(String& page, const char *title, uint32_t incFl
     if(incFlags & incQI) {
         page += HTTP_SCRIPT_QI;
     }
+    #ifdef WM_DASH
+    if(incFlags & incDASH) {
+        char buf[STRLEN(HTTP_SCRIPT_DASH) + 8];
+        IPAddress lip = APPortalActive ? WiFi.softAPIP() : WiFi.localIP();
+        sprintf(buf, HTTP_SCRIPT_DASH, lip[0], lip[1], lip[2], lip[3]);
+        page += buf;
+    }
+    #endif
     page += FPSTR(HTTP_STYLE);    // closes <script>
     if(incFlags & incGFXMSG) {
         page += FPSTR(HTTP_STYLE_MSG);
@@ -1467,6 +1505,11 @@ void WiFiManager::getHTTPHeadNew(String& page, const char *title, uint32_t incFl
     if(incFlags & incUPL) {
         page += FPSTR(HTTP_STYLE_UPL);
     }
+    #ifdef WM_DASH
+    if(incFlags & incDASH) {
+        page += FPSTR(HTTP_STYLE_DASH);
+    }
+    #endif
     page += FPSTR(HTTP_STYLE_END);
 
     if(_customHeadElement) {
@@ -1474,40 +1517,49 @@ void WiFiManager::getHTTPHeadNew(String& page, const char *title, uint32_t incFl
     }
     page += FPSTR(HTTP_HEAD_END);
 
-    String str;
-    str.reserve(calcTitleLen(title) + 8);
-    str = FPSTR(HTTP_ROOT_MAIN);
-    str.replace(FPSTR(T_t), _title);
-    if(!title) {
-        str.replace(FPSTR(T_v), APPortalActive ? _apName : (String(WiFi.getHostname()) + " - " + WiFi.localIP().toString()));
-    } else {
-        str.replace(FPSTR(T_v), title);
+    #ifdef WM_DASH_HEADLESS
+    if(!(incFlags & skipHeader)) {
+    #endif
+        String str;
+        str.reserve(calcTitleLen(title) + 8);
+        str = FPSTR(HTTP_ROOT_MAIN);
+        str.replace(FPSTR(T_t), _title);
+        if(!title) {
+            str.replace(FPSTR(T_v), APPortalActive ? _apName : (String(WiFi.getHostname()) + " - " + WiFi.localIP().toString()));
+        } else {
+            str.replace(FPSTR(T_v), title);
+        }
+        page += str;
+    #ifdef WM_DASH_HEADLESS
     }
-    page += str;
+    #endif
 }
 
 // WIFI status at bottom of pages
 
-int WiFiManager::reportStatusLen(bool withMac)
+int WiFiManager::reportStatusLen(uint8_t& ws, uint16_t& lc, bool withMac)
 {
     int bufSize = 0;
     String SSID = String(_ssid);
 
+    ws = WiFi.status();
+    lc = _lastconxresult;
+
     #ifdef _A10001986_V_DBG
-    Serial.printf("reportStatus: _lastconxresult %d\n", _lastconxresult);
+    Serial.printf("reportStatus: _lastconxresult %d\n", lc);
     #endif
 
     bufSize = STRLEN(HTTP_STATUS_HEAD) - 3 + 1; // - token + class for <span>
     if(SSID != "") {
         bufSize += htmlEntitiesLen(SSID, true);
-        if(WiFi.status() == WL_CONNECTED) {
+        if(ws == WL_CONNECTED) {
             bufSize += STRLEN(HTTP_STATUS_ON) - (4*3);
             bufSize += 15;                                              // max len of ip address
             if(*_bssid)   bufSize += (STRLEN(HTTP_BSSID_FOOT)-2+17+1);  // bssid
             if(_badBSSID) bufSize += STRLEN(HTTP_STATUS_BADBSSID);
         } else {
             bufSize += STRLEN(HTTP_STATUS_OFF) - (3*3);
-            switch(_lastconxresult) {
+            switch(lc) {
             case TWL_DHCP_TIMEOUT:          // dhcp timeout
                 bufSize += (STRLEN(HTTP_STATUS_NODHCP) + STRLEN(HTTP_STATUS_APMODE));
                 break;
@@ -1541,7 +1593,7 @@ int WiFiManager::reportStatusLen(bool withMac)
     return bufSize + 8;
 }
 
-void WiFiManager::reportStatus(String& page, unsigned int estSize, bool withMac)
+void WiFiManager::reportStatus(String& page, uint8_t ws, uint16_t lc, unsigned int estSize, bool withMac)
 {
     char pbssid[STRLEN(HTTP_BSSID_FOOT)-2+17+1];
     String SSID = String(_ssid);
@@ -1550,7 +1602,7 @@ void WiFiManager::reportStatus(String& page, unsigned int estSize, bool withMac)
 
     str = FPSTR(HTTP_STATUS_HEAD);
     if(SSID != "") {
-        if(WiFi.status() == WL_CONNECTED) {
+        if(ws == WL_CONNECTED) {
             str += FPSTR(HTTP_STATUS_ON);
             if(_badBSSID) {
                 str.replace(FPSTR(T_V), FPSTR(HTTP_STATUS_BADBSSID));
@@ -1570,14 +1622,14 @@ void WiFiManager::reportStatus(String& page, unsigned int estSize, bool withMac)
         } else {
             str += FPSTR(HTTP_STATUS_OFF);
             str.replace(FPSTR(T_v), htmlEntities(SSID, true));
-            switch(_lastconxresult) {
+            switch(lc) {
             case TWL_DHCP_TIMEOUT:    // dhcp timeout
             case WL_NO_SSID_AVAIL:    // connect failed, or ap not found
             case WL_CONNECT_FAILED:   // connect failed
             case WL_CONNECTION_LOST:  // connect failed, state is ambiguous
             case WL_DISCONNECTED:     // disconnected; wrong or missing password
                 str.replace(FPSTR(T_c), "r");
-                switch(_lastconxresult) {
+                switch(lc) {
                 case TWL_DHCP_TIMEOUT:    // dhcp timeout
                     str.replace(FPSTR(T_r), FPSTR(HTTP_STATUS_NODHCP));
                     break;
@@ -1659,12 +1711,16 @@ unsigned int WiFiManager::getParamOutSize(int idx, unsigned int& maxItemSize)
 
                 switch(pflags & WFM_LABEL_MASK) {
                 case WFM_LABEL_BEFORE:
-                    if(!(pflags & WFM_NO_BR)) mysize += STRLEN(HTTP_BR);
+                    mysize += STRLEN(HTTP_BR);
                     // fall through
+                case WFM_LABEL_BFR_NBR:
                 case WFM_LABEL_AFTER:
                     mysize += STRLEN(HTTP_FORM_LABEL) + STRLEN(HTTP_FORM_PARAM);
                     mysize += STRLEN(HTTP_BR);
                     mysize -= (8*3);  // tokens
+                    if(pflags & WFM_IND_LBL) {
+                        mysize += (STRLEN(HTTP_FORM_LABEL_IND) - STRLEN(HTTP_FORM_LABEL));
+                    }
                     break;
                 default:
                     // WFM_NO_LABEL
@@ -1676,16 +1732,15 @@ unsigned int WiFiManager::getParamOutSize(int idx, unsigned int& maxItemSize)
 
                 // <label for='{i}'>{t}</label>
                 // <input id='{i}' name='{i}' {l} value='{v}' {c} {f}>
-                mysize += (5 * 3);    // "wYXX" - 3x{i}
+                mysize += (5 * 3);    // "ZYXX" - 3x{i}
                 if(haveLabel && params[i]->getLabel()) {
                     mysize += strlen(params[i]->getLabel());
                 }
                 if(pflags & WFM_IS_CHKBOX) {
-                    mysize += 1;    // value="1"
+                    mysize += STRLEN(HTML_CHKBOX) + 1;                // value="1"
                     if(*(params[i]->getValue()) == '1') mysize += 7;  // "checked"
-                    mysize += STRLEN(HTML_CHKBOX);
                 } else {
-                    mysize += 5+12; // "maxlength='%d'
+                    mysize += 12+7; // "maxlength='%d'
                     mysize += strlen(params[i]->getValue());
                 }
                 if(params[i]->getCustomHTML()) {
@@ -1732,18 +1787,19 @@ void WiFiManager::getParamOut(String &page, int idx, unsigned int maxItemSize)
 {
     WiFiManagerParameter** params = _params[idx];
     int paramsCount = _paramsCount[idx];
-    char idxmarker = idx + 'A';
-    char pids[6];
+    char pids[5];
+
+    pids[0] = WEBFORMID;
+    pids[1] = idx + 'A';
+    pids[4] = 0;
 
     if(paramsCount > 0) {
 
-        char valLength[12+6];
+        char valLength[12+8];
 
-        // Allocate it once, re-use it
         String pitem;
         pitem.reserve(maxItemSize ? maxItemSize : 2048);
 
-        // add the extra parameters to the form
         for(int i = 0; i < paramsCount; i++) {
 
             // Rule: Do not, EVER, destroy a WiFiManagerParameter.
@@ -1771,19 +1827,22 @@ void WiFiManager::getParamOut(String &page, int idx, unsigned int maxItemSize)
             if(pid >= 0) {
 
                 bool haveLabel = true;
+                const char *lbl = (pflags & WFM_IND_LBL) ? HTTP_FORM_LABEL_IND : HTTP_FORM_LABEL;
 
-                sprintf(pids, "w%c%02x", idxmarker, pid);
+                pids[2] = ((pid >> 4) & 0x0f) + 'A';
+                pids[3] = (pid & 0x0f) + 'A';
 
                 switch(pflags & WFM_LABEL_MASK) {
                 case WFM_LABEL_BEFORE:
-                    pitem += FPSTR(HTTP_FORM_LABEL);
-                    if(!(pflags & WFM_NO_BR)) pitem += FPSTR(HTTP_BR);
+                case WFM_LABEL_BFR_NBR:
+                    pitem += lbl;
+                    if((pflags & WFM_LABEL_MASK) == WFM_LABEL_BEFORE) pitem += FPSTR(HTTP_BR);
                     pitem += FPSTR(HTTP_FORM_PARAM);
                     pitem += FPSTR(HTTP_BR);
                     break;
                 case WFM_LABEL_AFTER:
                     pitem += FPSTR(HTTP_FORM_PARAM);
-                    pitem += FPSTR(HTTP_FORM_LABEL);
+                    pitem += lbl;
                     pitem += FPSTR(HTTP_BR);
                     break;
                 default:
@@ -1806,12 +1865,12 @@ void WiFiManager::getParamOut(String &page, int idx, unsigned int maxItemSize)
                     pitem.replace(FPSTR(T_v), "1"); // value is ALWAYS "1"!
                     pitem.replace(FPSTR(T_f), HTML_CHKBOX);
                 } else {
-                    snprintf(valLength, 12+5, "maxlength='%d'", params[i]->getValueLength());
+                    snprintf(valLength, 12+6, "maxlength='%d'", params[i]->getValueLength());
                     pitem.replace(FPSTR(T_l), valLength);              // T_l maxlength='value length'
                     pitem.replace(FPSTR(T_v), params[i]->getValue());  // T_v value
                     pitem.replace(FPSTR(T_f), "");
                 }
-                if(params[i]->getCustomHTML()) {                   // T_c additional attributes
+                if(params[i]->getCustomHTML()) {                       // T_c additional attributes
                     pitem.replace(FPSTR(T_c), params[i]->getCustomHTML());
                 } else {
                     pitem.replace(FPSTR(T_c), "");
@@ -1860,9 +1919,12 @@ void WiFiManager::doParamSave(int idx)
 {
     WiFiManagerParameter** params = _params[idx];
     int paramsCount = _paramsCount[idx];
-    char idxmarker = idx + 'A';
-    char pids[6];
+    char pids[5];
     int16_t pid;
+
+    pids[0] = WEBFORMID;
+    pids[1] = idx + 'A';
+    pids[4] = 0;
 
     if(paramsCount > 0) {
 
@@ -1883,15 +1945,19 @@ void WiFiManager::doParamSave(int idx)
                 continue;
             }
 
-            sprintf(pids, "w%c%02x", idxmarker, pid);
+            pids[2] = ((pid >> 4) & 0x0f) + 'A';
+            pids[3] = (pid & 0x0f) + 'A';
 
             // read parameter from server
             String value = server->arg(pids);
 
-            if(value == "" && (params[i]->getFlags() & WFM_IS_CHKBOX)) {
-                strcpy(params[i]->_value, "0");
+            if(params[i]->getFlags() & WFM_IS_CHKBOX) {
+                *(params[i]->_value) = (value != "1") ? '0' : '1';
+                if(!(params[i]->getFlags() & WFM_CHK_NO_SAVE)) {
+                    *((char *)params[i]->_source) = *(params[i]->_value);
+                }
                 #ifdef _A10001986_DBG
-                Serial.printf("doSaveParms: checkbox '%s' set to 0\n", pids);
+                Serial.printf("doSaveParms: checkbox '%s' set to %s\n", pids, params[i]->_value);
                 #endif
             } else {
                 // store it in params array; +1 for zero termination
@@ -1987,7 +2053,7 @@ int WiFiManager::getMenuOutLength(unsigned int& appExtraSize)
     }
 
     if(_menuoutlencallback) {
-        appExtraSize = _menuoutlencallback();
+        appExtraSize = _menuoutlencallback(false);
         bufSize += appExtraSize;
     }
 
@@ -2019,12 +2085,12 @@ void WiFiManager::getMenuOut(String& page, unsigned int appExtraSize)
         page += HTTP_PORTAL_MENU[WM_MENU_UPDATE];
     }
 
-    if(_menuoutcallback) {
-        _menuoutcallback(page, appExtraSize);
+    if(_menuoutcallback && appExtraSize) {
+        _menuoutcallback(page, appExtraSize, false);
     }
 }
 
-unsigned int WiFiManager::calcRootLen(unsigned int& repSize, unsigned int& appExtraSize)
+unsigned int WiFiManager::calcRootLen(unsigned int& repSize, unsigned int& appExtraSize, uint8_t& ws, uint16_t& lc)
 {
     // Calc page size
     unsigned int bufSize;
@@ -2040,7 +2106,7 @@ unsigned int WiFiManager::calcRootLen(unsigned int& repSize, unsigned int& appEx
 
     bufSize += getMenuOutLength(appExtraSize);
 
-    repSize = reportStatusLen();
+    repSize = reportStatusLen(ws, lc);
     bufSize += repSize;
 
     bufSize += STRLEN(HTTP_END);
@@ -2052,7 +2118,7 @@ unsigned int WiFiManager::calcRootLen(unsigned int& repSize, unsigned int& appEx
     return bufSize;
 }
 
-void WiFiManager::buildRootPage(String& page, unsigned int repSize, unsigned int appExtraSize)
+void WiFiManager::buildRootPage(String& page, unsigned int repSize, unsigned int appExtraSize, uint8_t ws, uint16_t lc)
 {
     // Build page
     uint32_t incFlags = incSTA|incC80;
@@ -2067,7 +2133,7 @@ void WiFiManager::buildRootPage(String& page, unsigned int repSize, unsigned int
 
     getMenuOut(page, appExtraSize);
 
-    reportStatus(page, repSize);
+    reportStatus(page, ws, lc, repSize);
 
     page += FPSTR(HTTP_END);
 }
@@ -2079,15 +2145,21 @@ void WiFiManager::handleRoot()
 {
     unsigned int repSize = 0;
     unsigned int appExtraSize = 0;
+    uint8_t ws;
+    uint16_t lc;
+
+    #ifdef WM_DASH
+    dashHash = 0;
+    #endif
 
     #ifdef _A10001986_DBG
     Serial.println("<- HTTP Root");
     #endif
 
     String page;
-    page.reserve(calcRootLen(repSize, appExtraSize) + 16);
+    page.reserve(calcRootLen(repSize, appExtraSize, ws, lc) + 16);
 
-    buildRootPage(page, repSize, appExtraSize);
+    buildRootPage(page, repSize, appExtraSize, ws, lc);
 
     if(_gpcallback) {
         _gpcallback(WM_LP_PREHTTPSEND);
@@ -2532,6 +2604,8 @@ void WiFiManager::buildWifiPage(String& page, bool scan)
     bool force = server->hasArg(F("refresh"));
     bool showall = server->hasArg(F("showall"));
     int n = 0, btype = 0;
+    uint8_t  ws;
+    uint16_t lc;
 
     String SSID = String(_ssid);
     unsigned int SSID_len = SSID.length();
@@ -2631,7 +2705,7 @@ void WiFiManager::buildWifiPage(String& page, bool scan)
     //if(haveShowAll) {
     //    bufSize += STRLEN(HTTP_SHOWALL_FORM);
     //}
-    repSize = reportStatusLen(true);
+    repSize = reportStatusLen(ws, lc, true);
     bufSize += repSize;
     bufSize += STRLEN(HTTP_END);
 
@@ -2711,7 +2785,7 @@ void WiFiManager::buildWifiPage(String& page, bool scan)
     if(btype == 3) {  //if(haveShowAll) {
         page += FPSTR(HTTP_SHOWALL_FORM);
     }
-    reportStatus(page, repSize, true);
+    reportStatus(page, ws, lc, repSize, true);
     page += FPSTR(HTTP_END);
 
     // Add a delay in order to minimize time
@@ -2730,6 +2804,10 @@ void WiFiManager::buildWifiPage(String& page, bool scan)
 void WiFiManager::handleWifi(bool scan)
 {
     String page;
+
+    #ifdef WM_DASH
+    dashHash = 0;
+    #endif
 
     #ifdef _A10001986_V_DBG
     Serial.println("<- HTTP Wifi");
@@ -2951,6 +3029,10 @@ void WiFiManager::_handleParam(int aidx, const char *title, const char *action)
 {
     unsigned int maxItemSize = 0;
 
+    #ifdef WM_DASH
+    dashHash = 0;
+    #endif
+
     #ifdef _A10001986_V_DBG
     Serial.println("<- HTTP Param");
     #endif
@@ -3087,6 +3169,10 @@ void WiFiManager::handleUpdate()
 {
     unsigned int mySize = 0;
 
+    #ifdef WM_DASH
+    dashHash = 0;
+    #endif
+
     #ifdef _A10001986_V_DBG
     Serial.println("<- Handle update");
     #endif
@@ -3127,7 +3213,7 @@ void WiFiManager::handleUpdate()
         mySize += STRLEN(HTTP_UPDATE_FORM) + STRLEN(HTTP_UPLOADSND1);
         mySize += STRLEN(HTTP_UPLOADSND1A) + STRLEN(HTTP_UPLOADSND3);
     } else {
-        mySize += STRLEN(HTTP_UPLOADSND1A) + STRLEN(HTTP_UPLOAD_SDMSG);
+        mySize += STRLEN(HTTP_UPLOADSND1A) + STRLEN(HTTP_UPLOAD_SDMSG2);
     }
     #endif
 
@@ -3198,7 +3284,7 @@ void WiFiManager::handleUpdate()
     if(_showUploadSnd) {
         page += FPSTR(HTTP_UPLOADSND3);
     } else {
-        page += FPSTR(HTTP_UPLOAD_SDMSG);
+        page += FPSTR(HTTP_UPLOAD_SDMSG2);
     }
     #endif
 
@@ -3263,7 +3349,10 @@ void WiFiManager::handleUpdating()
     } else if(upload.status == UPLOAD_FILE_WRITE) {
 
         uint8_t *buf = upload.buf;
-        size_t  currentSize = upload.currentSize, wlen;
+        size_t  currentSize = upload.currentSize;
+        #ifdef WM_UPLOAD
+        size_t  wlen;
+        #endif
         int percent = -1;
 
         if(_uplError != 1) {
@@ -3602,6 +3691,157 @@ void WiFiManager::handleUpdateDone()
 
     ESP.restart();
 }
+
+/*--------------------------------------------------------------------------*/
+/****************************** DASH BOARD **********************************/
+/*--------------------------------------------------------------------------*/
+
+#ifdef WM_DASH
+void WiFiManager::handleDash()
+{
+    unsigned int mySize = 0;
+    int i = 0, o = 0, hln;
+    char buf[8], hbuf[16];
+    uint32_t headFlags = incDASH;
+    #ifdef WM_DASH_MASTER
+    unsigned int appExtraSize = 0;
+    #endif
+
+    if(!db) {
+        handleNotFound();
+        return;
+    }
+
+    #ifdef WM_DASH_HEADLESS
+    if(server->hasArg(F("nh"))) headFlags |= skipHeader;
+    #endif
+
+    dashHash = (esp_random() ^ esp_random()) & 0xffffff;
+    sprintf(hbuf, "%u", dashHash);
+    hln = strlen(hbuf);
+
+    mySize = getHTTPHeadLength(S_titledash, headFlags);
+
+    mySize += STRLEN(HTTP_DASH_DIV) + STRLEN(HTTP_DASH_ERROR);
+    mySize += STRLEN(HTTP_DIV_END) + STRLEN(HTTP_END);
+
+    while(db[i].label) {
+        if(db[i].cmd != 254 && db[i].cmd != 255) {
+            mySize += STRLEN(HTTP_DASH_BUTTON) - (5*3) + 5 + hln;
+            if((db[i].flags & WM_DB_FLG_CB) && _dashBoardChkCallback) mySize += 12; // worst case
+            o++;
+        } else {
+            if((db[i].cmd == 255) && (o & 1)) mySize += STRLEN(HTTP_DASH_PH);
+            mySize += STRLEN(HTTP_DASH_HEADLINE) - (1*3);
+            o = 0;
+        }
+        mySize += strlen(db[i].label);
+        i++;
+    }
+
+    #ifdef WM_DASH_MASTER
+    if(_menuoutlencallback) {
+        if((appExtraSize = _menuoutlencallback(true))) {
+            mySize += appExtraSize;
+            mySize += STRLEN(HTTP_DASH_HEADLINE) - (1*3) + STRLEN(HTTP_DASH_OTHER);
+        }
+    }
+    #endif
+
+    #ifdef _A10001986_DBG
+    Serial.printf("handleDash: calced content size %d\n", mySize);
+    #endif
+
+    String page;
+    page.reserve(mySize + 16);
+
+    String pitem;
+    pitem.reserve(256);
+
+    getHTTPHeadNew(page, S_titledash, headFlags);
+
+    page += FPSTR(HTTP_DASH_ERROR);
+    page += FPSTR(HTTP_DASH_DIV);
+
+    i = o = 0;
+    while(db[i].label) {
+        if(db[i].cmd != 254 && db[i].cmd != 255) {
+            int flags = ((db[i].flags & WM_DB_FLG_CB) && _dashBoardChkCallback) ? _dashBoardChkCallback(&db[i]) : 0;
+            pitem = FPSTR(HTTP_DASH_BUTTON);
+            sprintf(buf, "%u", db[i].cmd);
+            pitem.replace(FPSTR(T_v), buf);
+            pitem.replace(FPSTR(T_V), hbuf);
+            pitem.replace(FPSTR(T_e), (flags & WM_DB_RFLG_DIS) ? "disabled " : "");
+            pitem.replace(FPSTR(T_c), (flags & WM_DB_RFLG_INV) ? "i " : "");
+            o++;
+        } else {
+            if((db[i].cmd == 255) && (o & 1)) page += FPSTR(HTTP_DASH_PH);
+            pitem = FPSTR(HTTP_DASH_HEADLINE);
+            o = 0;
+        }
+        pitem.replace(FPSTR(T_t), db[i].label);
+        page += pitem;
+        i++;
+    }
+
+    #ifdef WM_DASH_MASTER
+    if(_menuoutcallback && appExtraSize) {
+        pitem = FPSTR(HTTP_DASH_HEADLINE);
+        pitem.replace(FPSTR(T_t), HTTP_DASH_OTHER);
+        page += pitem;
+        _menuoutcallback(page, appExtraSize, true);
+    }
+    #endif
+
+    page += FPSTR(HTTP_DIV_END);
+    page += FPSTR(HTTP_END);
+
+    if(_gpcallback) {
+        _gpcallback(WM_LP_PREHTTPSEND);
+    }
+
+    HTTPSend(page, true);
+
+    if(_gpcallback) {
+        _gpcallback(WM_LP_POSTHTTPSEND);
+    }
+}
+
+void WiFiManager::handleDashCmd()
+{
+    static const char * const e[] = {
+        "OK", "&#128274;.&#8635;!", "?", "&#x274C;"
+    };
+    int res = 0;
+
+    if(_dashBoardCallback) {
+        String ph  = server->arg(F("h"));
+        if(ph.length() && (atoi(ph.c_str()) == dashHash)) {
+            String cmd = server->arg(F("c"));
+            if(cmd.length()) {
+                if(!_dashBoardCallback(atoi(cmd.c_str())))
+                    res = 3;
+            } else {
+                res = 2;
+            }
+        } else {
+            res = 1;
+        }
+    }
+
+    if(_gpcallback) {
+        _gpcallback(WM_LP_PREHTTPSEND);
+    }
+
+    send_cc();
+    server->sendHeader("Access-Control-Allow-Origin", "*");
+    server->send(200, FPSTR(HTTP_HEAD_CT2), e[res]);
+
+    if(_gpcallback) {
+        _gpcallback(WM_LP_POSTHTTPSEND);
+    }
+}
+#endif
 
 /**
  * HTTPD CALLBACK 404
@@ -3980,7 +4220,7 @@ bool WiFiManager::getBestAPChannel(int32_t& channel, int& quality)
 
 void WiFiManager::getDefaultAPName(char *apName)
 {
-    sprintf(apName, "ESP32_%x", ESP.getEfuseMac());
+    sprintf(apName, "ESP32_%x", (int)ESP.getEfuseMac() & 0xffffffff);
     while(*apName) {
         *apName = toupper((unsigned char) *apName);
         apName++;
@@ -4080,7 +4320,7 @@ bool WiFiManager::checkSSID(String &ssid)
 }
 
 // map rssi to "quality" 1-4
-long WiFiManager::wmmap(long x)
+int WiFiManager::wmmap(long x)
 {
     if(x <= -83) return 1;
     if(x <= -74) return 2;
@@ -4181,6 +4421,7 @@ void WiFiManager::WiFiEvent(WiFiEvent_t event, arduino_event_info_t info)
         #ifdef _A10001986_DBG
         Serial.printf("Callback: Async scan finished, %d networks\n", _numNetworksAsync);
         #endif
+    default:
         break;
     }
 

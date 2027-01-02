@@ -40,9 +40,12 @@
 #define WM_MENU_SEP         5
 #define WM_MENU_SEP_F       6
 #define WM_MENU_CUSTOM      7
+#define WM_MENU_DASH        8
 #if defined(WM_PARAM2) && defined(WM_DYNPARM3)
-#define WM_MENU_PARAM2A     8
+#define WM_MENU_PARAM2A     9
 #define WM_MENU_MAX         WM_MENU_PARAM2A
+#elif defined(WM_DASH)
+#define WM_MENU_MAX         WM_MENU_DASH
 #else
 #define WM_MENU_MAX         WM_MENU_CUSTOM
 #endif
@@ -71,16 +74,18 @@
 // Label placement for parameters
 #define WFM_NO_LABEL      0
 #define WFM_LABEL_BEFORE  1
-#define WFM_LABEL_AFTER   2
+#define WFM_LABEL_BFR_NBR 2   // Like WFM_LABEL_BEFORE, but without <br> between label and input
+#define WFM_LABEL_AFTER   3
 #define WFM_LABEL_DEFAULT WFM_LABEL_BEFORE
 #define WFM_LABEL_MASK    0x03
 // Other flags:
 #define WFM_IS_CHKBOX     4   // Parm is a checkbox
-#define WFM_NO_BR         8   // Skip <br> between label and input (LABEL_BEFORE only)
+#define WFM_CHK_NO_SAVE   8   // Do not save checkbox val to _source automatically. App needs to read out _value.
 #define WFM_SECTS_HEAD   16   // Parm is first in first section of page (opens new section)
 #define WFM_SECTS        32   // Parm is first in new section (closes prev section, opens new)
 #define WFM_FOOT         64   // Parm is last in last section of page (closes section)
-#define WFM_HL          128   // Parm is a headline (customHTML only; enclosed in <div cl=hl></div>)
+#define WFM_IND_LBL     128   // Indent label (normal parms only, not pure customHTML)
+#define WFM_HL          128   // Parm is a headline (pure customHTML only; enclosed in <div cl=hl></div>)
 
 #define WFMX_INDENT    1024   // Not used inside WM, but kept free for app
 
@@ -109,31 +114,43 @@
 #define TWL_DHCP_TIMEOUT 0x1000
 #define TWL_STATUS_NONE  0x2000
 
+#ifdef WM_DASH
+struct dashBoard {
+    const char    *label;
+    const uint16_t cmd;
+    const uint8_t  flags;
+};
+#define WM_DB_FLG_CB  0x01    // flags field in dashBoard struct
+
+// Return flags for callback
+#define WM_DB_RFLG_DIS 1
+#define WM_DB_RFLG_INV 2
+#endif
+
 class WiFiManagerParameter {
   public:
-    WiFiManagerParameter(const char *label, const char *defaultValue, unsigned int length, const char *custom, uint8_t flags = WFM_LABEL_DEFAULT);
-    WiFiManagerParameter(const char *label, const char *defaultValue, unsigned int length, uint8_t flags = WFM_LABEL_DEFAULT);
-    WiFiManagerParameter(const char *label, const char *defaultValue, const char *custom, uint8_t flags = WFM_LABEL_DEFAULT);
-    WiFiManagerParameter(const char *custom, uint8_t flags = 0);
-    WiFiManagerParameter(const char *(*CustomHTMLGenerator)(const char *, int), uint8_t flags = 0);
+    WiFiManagerParameter(const char *label, const char *sourceValue, const unsigned int length, const char *custom, const uint8_t flags = WFM_LABEL_DEFAULT);
+    WiFiManagerParameter(const char *label, const char *sourceValue, const unsigned int length, const uint8_t flags = WFM_LABEL_DEFAULT);
+    WiFiManagerParameter(const char *label, const char *sourceValue, const char *custom, const uint8_t flags = WFM_LABEL_DEFAULT);
+    WiFiManagerParameter(const char *custom, const uint8_t flags = 0);
+    WiFiManagerParameter(const char *(*CustomHTMLGenerator)(const char *, int), const uint8_t flags = 0);
     ~WiFiManagerParameter();
 
     int         getID() const                 { return _id; };
     const char *getValue() const              { return _value; };
     const char *getLabel() const              { return _label; };
-    int         getValueLength() const        { return _length; };
+    int         getValueLength() const        { return (_flags & WFM_IS_CHKBOX) ? 1 : _length; };
     uint8_t     getFlags() const              { return _flags; };
     virtual const char *getCustomHTML() const { return _customHTML; };
 
     void        setValue(const char *newValue);
-    void        updateValue();
 
   protected:
-    void init(const char *label, const char *defaultValue, unsigned int length, const char *custom, uint8_t flags);
+    void init(const char *label, const char *sourceValue, unsigned int length, const char *custom, uint8_t flags);
     void initC(const char *custom, const char *(*CustomHTMLGenerator)(const char *, int), uint8_t flags);
 
   private:
-    WiFiManagerParameter& operator=(const WiFiManagerParameter&);
+    //WiFiManagerParameter& operator=(const WiFiManagerParameter&);
     int16_t     _id;
     const char *_label;
     const char *_source;
@@ -141,7 +158,10 @@ class WiFiManagerParameter {
         char       *_value;
         const char *(*_customHTMLGenerator)(const char *, int);
     };
-    uint16_t    _length;
+    union {
+        uint16_t   _length;
+        char       _cbVal[2];
+    };
     uint8_t     _flags;
   protected:
     const char *_customHTML;
@@ -261,9 +281,9 @@ class WiFiManager
                                  {  _uploadspinnercallback = func; };
 
     // add stuff to the main menu; second one to give WM the length for buf sizing
-  	void          setMenuOutCallback(void(*func)(String &page, unsigned int appExtraSize))
+  	void          setMenuOutCallback(void(*func)(String &page, unsigned int appExtraSize, bool forDB))
   	                              { _menuoutcallback = func; };
-  	void          setMenuOutLenCallback(int(*func)())
+  	void          setMenuOutLenCallback(int(*func)(bool forDB))
   	                              { _menuoutlencallback = func; };
 
   	// app-specific replacement for delay()
@@ -287,6 +307,13 @@ class WiFiManager
 
     void          setWaitForWifiConnectCallback(void(*func)())
   	                              { _waitforconnectcallback = func; };
+
+    #ifdef WM_DASH
+    void          setDashCallback(bool(*func)(unsigned int), int(*func2)(const struct dashBoard*) = NULL)
+  	                              { _dashBoardCallback = func;
+  	                                _dashBoardChkCallback = func2;
+  	                              };
+    #endif
 
   	// Set connection parameters
 
@@ -362,6 +389,11 @@ class WiFiManager
                                   { _cCarMode = enable; };
     #endif
 
+    #ifdef WM_DASH
+    void          setDashBoard(const struct dashBoard *theDB)
+	                                {  db = theDB; }
+    #endif
+
     // add custom html at inside <head> for all pages
     void          setCustomHeadElement(const char* html)
                                   { _customHeadElement = html; };
@@ -423,7 +455,7 @@ class WiFiManager
 
   private:
     // vars
-    int8_t *      _menuIdArr = NULL;
+    int8_t *      _menuIdArr    = NULL;
     bool          _menuArrConst = false;
 
     // ip configs
@@ -448,12 +480,12 @@ class WiFiManager
     volatile uint32_t _WiFiEventMask      = 0;
     volatile int32_t  _numNetworksAsync   = 0;
 
-    // SSIDs and passwords
-    char          _apName[34]             = "";
-    char          _apPassword[66]         = "";
-    char          _ssid[34]               = "";    // currently used ssid
-    char          _pass[66]               = "";    // currently used psk
-    char          _bssid[18]              = "";    // currently used bssid
+    // SSIDs and passwords (reset in WiFiManagerInit())
+    char          _apName[34];
+    char          _apPassword[66];
+    char          _ssid[34];                       // currently used ssid
+    char          _pass[66];                       // currently used psk
+    char          _bssid[18];                      // currently used bssid
 
     const char *  _hostname               = "";    // hostname for dhcp, and/or MDNS
 
@@ -477,7 +509,7 @@ class WiFiManager
 
     #ifdef WM_UPLOAD
     bool          _showUploadSnd          = false; // Show upload audio on Update page
-    char          _sndContName[8]         = "";    // File name of BIN file to upload
+    char          _sndContName[8];                 // File name of BIN file to upload (reset in WiFiManagerInit())
     const char *  _sndContVer             = NULL;
     int8_t        _sndIsInstalled         = 0;     // 0=missing, 1=complete, -1=partly
     #endif
@@ -511,15 +543,15 @@ class WiFiManager
     #endif
 
     // Flags
-    bool          APPortalActive       = false;
-    bool          STAPortalActive      = false;
+    bool          APPortalActive          = false;
+    bool          STAPortalActive         = false;
 
-    int8_t        _uplError            = 0;
-    int8_t        _updError            = 0;
-    int8_t        _uplStage            = 0;
-    bool          _uploadIsCF          = false;
+    int8_t        _uplError               = 0;
+    int8_t        _updError               = 0;
+    int8_t        _uplStage               = 0;
+    bool          _uploadIsCF             = false;
     #ifdef WM_UPLOAD
-    size_t        _uploadDataSize      = 0;
+    size_t        _uploadDataSize         = 0;
     union {
         struct {
             size_t  _uploadTotalSize;
@@ -529,10 +561,15 @@ class WiFiManager
     };
     #endif
 
-    // WiFiManagerParameters
-    int           _paramsCount[WM_PARAM_ARRS]     = { 0 };
-    int           _max_params[WM_PARAM_ARRS];     // Initialized in WiFiManagerInit()
-    WiFiManagerParameter** _params[WM_PARAM_ARRS] = { NULL };
+    #ifdef WM_DASH
+    const struct dashBoard *db            = NULL;
+    uint32_t     dashHash;
+    #endif
+
+    // WiFiManagerParameters (all initialized in WiFiManagerInit())
+    int           _paramsCount[WM_PARAM_ARRS];
+    int           _max_params[WM_PARAM_ARRS];
+    WiFiManagerParameter** _params[WM_PARAM_ARRS];
 
     // Callbacks
     #ifdef WM_APCALLBACK
@@ -555,8 +592,8 @@ class WiFiManager
     size_t (*_uploadIdDf)(uint8_t *, size_t)                            = NULL;
     #endif
     void (*_uploadspinnercallback)(int, int)                            = NULL;
-	  void (*_menuoutcallback)(String&, unsigned int)                     = NULL;
-	  int  (*_menuoutlencallback)(void)                                   = NULL;
+	  void (*_menuoutcallback)(String&, unsigned int, bool)               = NULL;
+	  int  (*_menuoutlencallback)(bool)                                   = NULL;
 	  void (*_delayreplacement)(unsigned int)                             = NULL;
 	  void (*_gpcallback)(int)                                            = NULL;
 	  bool (*_prewifiscancallback)(void)                                  = NULL;
@@ -570,6 +607,10 @@ class WiFiManager
 	  void (*_setCCarMode)(bool)                                          = NULL;
 	  #endif
 	  void (*_waitforconnectcallback)(void)                               = NULL;
+	  #ifdef WM_DASH
+	  bool (*_dashBoardCallback)(unsigned int)                            = NULL;
+	  int  (*_dashBoardChkCallback)(const struct dashBoard*)              = NULL;
+	  #endif
 
     void          _begin();
     void          _end();
@@ -606,8 +647,8 @@ class WiFiManager
   	void          getParamOut(String &page, int idx, unsigned int maxItemSize);
     void          doParamSave(int idx);
 
-	  int           reportStatusLen(bool withMac = false);
-    void          reportStatus(String &page, unsigned int estSize = 0, bool withMac = false);
+	  int           reportStatusLen(uint8_t& ws, uint16_t& lc, bool withMac = false);
+    void          reportStatus(String &page, uint8_t ws, uint16_t lc, unsigned int estSize = 0, bool withMac = false);
 
     void          send_cc();
     void          HTTPSend(const String &content, bool sendCC);
@@ -615,8 +656,8 @@ class WiFiManager
 	  // Root menu
 	  int           getMenuOutLength(unsigned int& appExtraSize);
     void          getMenuOut(String& page, unsigned int appExtraSize);
-    unsigned int  calcRootLen(unsigned int& repSize, unsigned int& appExtraSize);
-    void          buildRootPage(String& page, unsigned int repSize, unsigned int appExtraSize);
+    unsigned int  calcRootLen(unsigned int& repSize, unsigned int& appExtraSize, uint8_t& ws, uint16_t& lc);
+    void          buildRootPage(String& page, unsigned int repSize, unsigned int appExtraSize, uint8_t ws, uint16_t lc);
     void          handleRoot();
 
   	// WiFi page
@@ -652,6 +693,12 @@ class WiFiManager
   	void          handleUpdating();
   	void          handleUpdateDone();
 
+    // Dash Board page
+  	#ifdef WM_DASH
+    void          handleDash();
+    void          handleDashCmd();
+    #endif
+
   	// Other
   	void          handleNotFound();
 
@@ -663,7 +710,7 @@ class WiFiManager
 	  int           htmlEntitiesLen(String& str, bool forprint = false);
 	  bool          checkSSID(String& ssid);
 
-	  long          wmmap(long x);
+	  int           wmmap(long x);
 	  void          _delay(unsigned int mydel);
 
     // internal version

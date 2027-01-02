@@ -7,6 +7,7 @@
 #define wm_local_h
 
 #define DEVNAME "TCD"
+#define WEBFORMID 'T'
 
 #define WM_MDNS
 
@@ -30,6 +31,9 @@
 
 #define WM_FWPROT "CIRCUITS"
 #define WM_FWPROTSP "TCDA"
+
+#define WM_DASH
+#define WM_DASH_MASTER
 
 //#define _A10001986_DBG
 //#define _A10001986_V_DBG
