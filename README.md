@@ -68,6 +68,7 @@ For information on updating the firmware of your TCD, see [here](#firmware-insta
 - The TCD, together with other BTTFN-props, can play "[Dialogs](#dialogs)". Dialogs are triggered by 700-703, dialog volume is set through commands 800-820. All BTTFN-connected props must be updated to firmware version 2.01 for this feature to work.
 - You can have a personalized intro upon startup
 - Keypad commands 111-117 do no longer toggle the respective mode but instead always enable it. 110 resets the display mode to default.
+- Some new MQTT commands (```TTOUT_HIGH```, ```TTOUT_LOW```, ```DIALOG_x```)
 - Minor code enhancements and fixes: Display of snooze time when alarm is silenced through ENTER; restore correct GPS nav display mode after reboot; etc)
 
 ## Initial Setup
