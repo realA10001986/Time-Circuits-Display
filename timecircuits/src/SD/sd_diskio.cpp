@@ -103,13 +103,14 @@ bool sdWait(uint8_t pdrv, int timeout)
 
     do {
         resp = s_cards[pdrv]->spi->transfer(0xFF);
-    } while (resp == 0x00 && (millis() - start) < (unsigned int)timeout);
+    } while(resp == 0x00 && (millis() - start) < (unsigned int)timeout);
 
     #ifdef TW_SD_DEBUG
-    if (!resp) {
+    if(!resp) {
         Serial.println("Wait Failed");
     }
     #endif
+
     return (resp > 0x00);
 }
 
@@ -129,7 +130,7 @@ bool sdSelectCard(uint8_t pdrv)
     ardu_sdcard_t * card = s_cards[pdrv];
     digitalWrite(card->ssPin, LOW);
     bool s = sdWait(pdrv, 500);
-    if (!s) {
+    if(!s) {
         #ifdef TW_SD_DEBUG
         Serial.println("Select Failed");
         #endif
@@ -144,11 +145,11 @@ char sdCommand(uint8_t pdrv, char cmd, unsigned int arg, unsigned int* resp)
     char token;
     ardu_sdcard_t * card = s_cards[pdrv];
 
-    for (int f = 0; f < 3; f++) {
-        if (cmd == SEND_NUM_WR_BLOCKS || cmd == SET_WR_BLK_ERASE_COUNT || cmd == APP_OP_COND || cmd == APP_CLR_CARD_DETECT) {
+    for(int f = 0; f < 3; f++) {
+        if(cmd == SEND_NUM_WR_BLOCKS || cmd == SET_WR_BLK_ERASE_COUNT || cmd == APP_OP_COND || cmd == APP_CLR_CARD_DETECT) {
             token = sdCommand(pdrv, APP_CMD, 0, NULL);
             sdDeselectCard(pdrv);
-            if (token > 1) {
+            if(token > 1) {
                 break;
             }
             if(!sdSelectCard(pdrv)) {
@@ -172,14 +173,14 @@ char sdCommand(uint8_t pdrv, char cmd, unsigned int arg, unsigned int* resp)
 
         card->spi->writeBytes((uint8_t*)cmdPacket, (cmd == STOP_TRANSMISSION)?7:6);
 
-        for (int i = 0; i < 9; i++) {
+        for(int i = 0; i < 9; i++) {
             token = card->spi->transfer(0xFF);
-            if (!(token & 0x80)) {
+            if(!(token & 0x80)) {
                 break;
             }
         }
 
-        if (token == 0xFF) {
+        if(token == 0xFF) {
             #ifdef TW_SD_DEBUG
             log_w("no token received");
             #endif
@@ -187,7 +188,7 @@ char sdCommand(uint8_t pdrv, char cmd, unsigned int arg, unsigned int* resp)
             delay(100);
             sdSelectCard(pdrv);
             continue;
-        } else if (token & 0x08) {
+        } else if(token & 0x08) {
             #ifdef TW_SD_DEBUG
             log_w("crc error");
             #endif
@@ -195,22 +196,22 @@ char sdCommand(uint8_t pdrv, char cmd, unsigned int arg, unsigned int* resp)
             delay(100);
             sdSelectCard(pdrv);
             continue;
-        } else if (token > 1) {
+        } else if(token > 1) {
             #ifdef TW_SD_DEBUG
             log_w("token error [%u] 0x%x", cmd, token);
             #endif
             break;
         }
 
-        if (cmd == SEND_STATUS && resp) {
+        if(cmd == SEND_STATUS && resp) {
             *resp = card->spi->transfer(0xFF);
-        } else if ((cmd == SEND_IF_COND || cmd == READ_OCR) && resp) {
+        } else if((cmd == SEND_IF_COND || cmd == READ_OCR) && resp) {
             *resp = card->spi->transfer32(0xFFFFFFFF);
         }
 
         break;
     }
-    if (token == 0xFF) {
+    if(token == 0xFF) {
         #ifdef TW_SD_DEBUG
         log_e("Card Failed! cmd: 0x%02x", cmd);
         #endif
@@ -228,14 +229,15 @@ bool sdReadBytes(uint8_t pdrv, char* buffer, int length)
     uint32_t start = millis();
     do {
         token = card->spi->transfer(0xFF);
-    } while (token == 0xFF && (millis() - start) < 500);
+    } while(token == 0xFF && (millis() - start) < 500);
 
-    if (token != 0xFE) {
+    if(token != 0xFE) {
         return false;
     }
 
     card->spi->transferBytes(NULL, (uint8_t*)buffer, length);
     crc = card->spi->transfer16(0xFFFF);
+
     return (!card->supports_crc || crc == CRC16(buffer, length));
 }
 
@@ -243,13 +245,15 @@ char sdWriteBytes(uint8_t pdrv, const char* buffer, char token)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
     unsigned short crc = (card->supports_crc)?CRC16(buffer, 512):0xFFFF;
-    if (!sdWait(pdrv, 500)) {
+
+    if(!sdWait(pdrv, 500)) {
         return false;
     }
 
     card->spi->write(token);
     card->spi->writeBytes((uint8_t*)buffer, 512);
     card->spi->write16(crc);
+
     return (card->spi->transfer(0xFF) & 0x1F);
 }
 
@@ -263,40 +267,44 @@ char sdTransaction(uint8_t pdrv, char cmd, unsigned int arg, unsigned int* resp)
         return 0xFF;
     }
     char token = sdCommand(pdrv, cmd, arg, resp);
+
     sdDeselectCard(pdrv);
+
     return token;
 }
 
 bool sdReadSector(uint8_t pdrv, char* buffer, unsigned long long sector)
 {
-    for (int f = 0; f < 3; f++) {
+    for(int f = 0; f < 3; f++) {
         if(!sdSelectCard(pdrv)) {
             return false;
         }
-        if (!sdCommand(pdrv, READ_BLOCK_SINGLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
+        if(!sdCommand(pdrv, READ_BLOCK_SINGLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
             bool success = sdReadBytes(pdrv, buffer, 512);
             sdDeselectCard(pdrv);
-            if (success) {
+            if(success) {
                 return true;
             }
         } else {
             break;
         }
     }
+
     sdDeselectCard(pdrv);
+
     return false;
 }
 
 bool sdReadSectors(uint8_t pdrv, char* buffer, unsigned long long sector, int count)
 {
-    for (int f = 0; f < 3;) {
+    for(int f = 0; f < 3;) {
         if(!sdSelectCard(pdrv)) {
             return false;
         }
 
-        if (!sdCommand(pdrv, READ_BLOCK_MULTIPLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
+        if(!sdCommand(pdrv, READ_BLOCK_MULTIPLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
             do {
-                if (!sdReadBytes(pdrv, buffer, 512)) {
+                if(!sdReadBytes(pdrv, buffer, 512)) {
                     f++;
                     break;
                 }
@@ -306,7 +314,7 @@ bool sdReadSectors(uint8_t pdrv, char* buffer, unsigned long long sector, int co
                 f = 0;
             } while (--count);
 
-            if (sdCommand(pdrv, STOP_TRANSMISSION, 0, NULL)) {
+            if(sdCommand(pdrv, STOP_TRANSMISSION, 0, NULL)) {
                 #ifdef TW_SD_DEBUG
                 log_e("command failed");
                 #endif
@@ -314,35 +322,41 @@ bool sdReadSectors(uint8_t pdrv, char* buffer, unsigned long long sector, int co
             }
 
             sdDeselectCard(pdrv);
-            if (count == 0) {
+
+            if(count == 0) {
                 return true;
             }
+
         } else {
+
             break;
+
         }
     }
+
     sdDeselectCard(pdrv);
+
     return false;
 }
 
 bool sdWriteSector(uint8_t pdrv, const char* buffer, unsigned long long sector)
 {
-    for (int f = 0; f < 3; f++) {
+    for(int f = 0; f < 3; f++) {
         if(!sdSelectCard(pdrv)) {
             return false;
         }
-        if (!sdCommand(pdrv, WRITE_BLOCK_SINGLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
+        if(!sdCommand(pdrv, WRITE_BLOCK_SINGLE, (s_cards[pdrv]->type == CARD_SDHC) ? sector : sector << 9, NULL)) {
             char token = sdWriteBytes(pdrv, buffer, 0xFE);
             sdDeselectCard(pdrv);
 
-            if (token == 0x0A) {
+            if(token == 0x0A) {
                 continue;
-            } else if (token == 0x0C) {
+            } else if(token == 0x0C) {
                 return false;
             }
 
             unsigned int resp;
-            if (sdTransaction(pdrv, SEND_STATUS, 0, &resp) || resp) {
+            if(sdTransaction(pdrv, SEND_STATUS, 0, &resp) || resp) {
                 return false;
             }
             return true;
@@ -350,7 +364,9 @@ bool sdWriteSector(uint8_t pdrv, const char* buffer, unsigned long long sector)
             break;
         }
     }
+
     sdDeselectCard(pdrv);
+
     return false;
 }
 
@@ -362,9 +378,9 @@ bool sdWriteSectors(uint8_t pdrv, const char* buffer, unsigned long long sector,
     int currentCount = count;
     ardu_sdcard_t * card = s_cards[pdrv];
 
-    for (int f = 0; f < 3;) {
-        if (card->type != CARD_MMC) {
-            if (sdTransaction(pdrv, SET_WR_BLK_ERASE_COUNT, currentCount, NULL)) {
+    for(int f = 0; f < 3;) {
+        if(card->type != CARD_MMC) {
+            if(sdTransaction(pdrv, SET_WR_BLK_ERASE_COUNT, currentCount, NULL)) {
                 return false;
             }
         }
@@ -373,42 +389,42 @@ bool sdWriteSectors(uint8_t pdrv, const char* buffer, unsigned long long sector,
             return false;
         }
 
-        if (!sdCommand(pdrv, WRITE_BLOCK_MULTIPLE, (card->type == CARD_SDHC) ? currentSector : currentSector << 9, NULL)) {
+        if(!sdCommand(pdrv, WRITE_BLOCK_MULTIPLE, (card->type == CARD_SDHC) ? currentSector : currentSector << 9, NULL)) {
             do {
                 token = sdWriteBytes(pdrv, currentBuffer, 0xFC);
-                if (token != 0x05) {
+                if(token != 0x05) {
                     f++;
                     break;
                 }
                 currentBuffer += 512;
                 f = 0;
-            } while (--currentCount);
+            } while(--currentCount);
 
-            if (!sdWait(pdrv, 500)) {
+            if(!sdWait(pdrv, 500)) {
                 break;
             }
 
-            if (currentCount == 0) {
+            if(currentCount == 0) {
                 sdStop(pdrv);
                 sdDeselectCard(pdrv);
 
                 unsigned int resp;
-                if (sdTransaction(pdrv, SEND_STATUS, 0, &resp) || resp) {
+                if(sdTransaction(pdrv, SEND_STATUS, 0, &resp) || resp) {
                     return false;
                 }
                 return true;
             } else {
-                if (sdCommand(pdrv, STOP_TRANSMISSION, 0, NULL)) {
+                if(sdCommand(pdrv, STOP_TRANSMISSION, 0, NULL)) {
                     break;
                 }
 
-                if (token == 0x0A) {
+                if(token == 0x0A) {
                     sdDeselectCard(pdrv);
                     unsigned int writtenBlocks = 0;
-                    if (card->type != CARD_MMC && sdSelectCard(pdrv)) {
-                        if (!sdCommand(pdrv, SEND_NUM_WR_BLOCKS, 0, NULL)) {
+                    if(card->type != CARD_MMC && sdSelectCard(pdrv)) {
+                        if(!sdCommand(pdrv, SEND_NUM_WR_BLOCKS, 0, NULL)) {
                             char acmdData[4];
-                            if (sdReadBytes(pdrv, acmdData, 4)) {
+                            if(sdReadBytes(pdrv, acmdData, 4)) {
                                 writtenBlocks = acmdData[0] << 24;
                                 writtenBlocks |= acmdData[1] << 16;
                                 writtenBlocks |= acmdData[2] << 8;
@@ -429,23 +445,25 @@ bool sdWriteSectors(uint8_t pdrv, const char* buffer, unsigned long long sector,
             break;
         }
     }
+
     sdDeselectCard(pdrv);
+
     return false;
 }
 
 unsigned long sdGetSectorsCount(uint8_t pdrv)
 {
-    for (int f = 0; f < 3; f++) {
+    for(int f = 0; f < 3; f++) {
         if(!sdSelectCard(pdrv)) {
             return false;
         }
 
-        if (!sdCommand(pdrv, SEND_CSD, 0, NULL)) {
+        if(!sdCommand(pdrv, SEND_CSD, 0, NULL)) {
             char csd[16];
             bool success = sdReadBytes(pdrv, csd, 16);
             sdDeselectCard(pdrv);
-            if (success) {
-                if ((csd[0] >> 6) == 0x01) {
+            if(success) {
+                if((csd[0] >> 6) == 0x01) {
                     unsigned long size = (
                          ((unsigned long)(csd[7] & 0x3F) << 16)
                          | ((unsigned long)csd[8] << 8)
@@ -535,7 +553,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
     unsigned int start;
     ardu_sdcard_t * card = s_cards[pdrv];
 
-    if (!(card->status & STA_NOINIT)) {
+    if(!(card->status & STA_NOINIT)) {
         return card->status;
     }
 
@@ -547,7 +565,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
     // This is required by the SD card specification to ensure proper card state reset
     // We send 20 bytes (160 clock cycles) to exceed the minimum requirement
     digitalWrite(card->ssPin, HIGH);
-    for (int i = 0; i < 20; i++) {
+    for(int i = 0; i < 20; i++) {
         card->spi->transfer(0XFF);
     }
 
@@ -593,14 +611,14 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
     // Enable CRC for data transfers in SPI mode (required for reliable communication)
     // TW: Some cards apparently reject the first CRC_ON_OFF; retry once (same as IDF).
     token = sdTransaction(pdrv, CRC_ON_OFF, 1, NULL);
-    if (token != 1 && token != 5) {
+    if(token != 1 && token != 5) {
         delay(10);
         token = sdTransaction(pdrv, CRC_ON_OFF, 1, NULL);
     }
-    if (token == 5) {
+    if(token == 5) {
         // old card, not supporting CRC
         card->supports_crc = false;
-    } else if (token != 1) {
+    } else if(token != 1) {
         #ifdef TW_SD_DEBUG
         Serial.printf("CRC_ON_OFF failed: %u\n", token);
         #endif
@@ -609,9 +627,9 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
 
     // Step 4: Card type detection and initialization
     // Try to identify SDHC/SDXC cards using SEND_IF_COND (CMD8) command
-    if (sdTransaction(pdrv, SEND_IF_COND, 0x1AA, &resp) == 1) {
+    if(sdTransaction(pdrv, SEND_IF_COND, 0x1AA, &resp) == 1) {
         // Card responded to SEND_IF_COND - likely SDHC/SDXC
-        if ((resp & 0xFFF) != 0x1AA) {
+        if((resp & 0xFFF) != 0x1AA) {
             #ifdef TW_SD_DEBUG
             Serial.printf("SEND_IF_COND failed: %03X\n", resp & 0xFFF);
             #endif
@@ -619,7 +637,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
         }
 
         // Read Operating Conditions Register to check card capabilities (CMD58)
-        if (sdTransaction(pdrv, READ_OCR, 0, &resp) != 1 || !(resp & (1 << 20))) {
+        if(sdTransaction(pdrv, READ_OCR, 0, &resp) != 1 || !(resp & (1 << 20))) {
             #ifdef TW_SD_DEBUG
             Serial.printf("READ_OCR (1) failed: %X\n", resp);
             #endif
@@ -635,7 +653,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
             token = sdTransaction(pdrv, APP_OP_COND, 0x40000000, NULL);
         } while (token == 1 && (millis() - start) < 2000);
 
-        if (token) {
+        if(token) {
             #ifdef TW_SD_DEBUG
             Serial.printf("APP_OP_COND failed: %u\n", token);
             #endif
@@ -643,8 +661,8 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
         }
 
         // Determine if it's SDHC (high capacity) or regular SD
-        if (!sdTransaction(pdrv, READ_OCR, 0, &resp)) {
-            if (resp & (1 << 30)) {
+        if(!sdTransaction(pdrv, READ_OCR, 0, &resp)) {
+            if(resp & (1 << 30)) {
                 card->type = CARD_SDHC;
             } else {
                 card->type = CARD_SD;
@@ -657,7 +675,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
         }
     } else {
         // Card didn't respond to SEND_IF_COND - try SD or MMC initialization
-        if (sdTransaction(pdrv, READ_OCR, 0, &resp) != 1 || !(resp & (1 << 20))) {
+        if(sdTransaction(pdrv, READ_OCR, 0, &resp) != 1 || !(resp & (1 << 20))) {
             #ifdef TW_SD_DEBUG
             Serial.printf("READ_OCR (3) failed: %X\n", resp);
             #endif
@@ -672,7 +690,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
             token = sdTransaction(pdrv, APP_OP_COND, 0, NULL);
         } while (token == 1 && (millis() - start) < 2000);
 
-        if (!token) {
+        if(!token) {
             card->type = CARD_SD;   // Standard SD card
         } else {
             // Try MMC card initialization
@@ -683,7 +701,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
                 token = sdTransaction(pdrv, SEND_OP_COND, 0, NULL);
             } while (token && (millis() - start) < 2000);
 
-            if (!token) {
+            if(!token) {
                 card->type = CARD_MMC;
             } else {
                 #ifdef TW_SD_DEBUG
@@ -695,8 +713,8 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
     }
 
     // Step 5: Clear card detection pull-up for SD cards (not needed for MMC)
-    if (card->type != CARD_MMC) {
-        if (sdTransaction(pdrv, APP_CLR_CARD_DETECT, 0, NULL)) {
+    if(card->type != CARD_MMC) {
+        if(sdTransaction(pdrv, APP_CLR_CARD_DETECT, 0, NULL)) {
             #ifdef TW_SD_DEBUG
             Serial.println("APP_CLR_CARD_DETECT failed");
             #endif
@@ -706,8 +724,8 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
 
     // Step 6: Set block length for non-SDHC cards
     // SDHC cards have fixed 512-byte blocks, others need explicit block length setting
-    if (card->type != CARD_SDHC) {
-        if (sdTransaction(pdrv, SET_BLOCKLEN, 512, NULL) != 0x00) {
+    if(card->type != CARD_SDHC) {
+        if(sdTransaction(pdrv, SET_BLOCKLEN, 512, NULL) != 0x00) {
             #ifdef TW_SD_DEBUG
             Serial.println("SET_BLOCKLEN failed");
             #endif
@@ -721,7 +739,7 @@ DSTATUS ff_sd_initialize(uint8_t pdrv)
     start = (card->type != CARD_MMC) ? 25000000 : 20000000;
     // TW: Limit frequency to 25MHz (20MHz for MMC) for compatibility
     // (SD spec: 25Mhz maximum for non-UHS cards in SPI mode)
-    if (card->frequency > start) {
+    if(card->frequency > start) {
         card->frequency = start;
     }
 
@@ -751,14 +769,14 @@ DSTATUS ff_sd_status(uint8_t pdrv)
 DRESULT ff_sd_read(uint8_t pdrv, uint8_t* buffer, DWORD sector, UINT count)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if (card->status & STA_NOINIT) {
+    if(card->status & STA_NOINIT) {
         return RES_NOTRDY;
     }
     DRESULT res = RES_OK;
 
     AcquireSPI lock(card);
 
-    if (count > 1) {
+    if(count > 1) {
         res = sdReadSectors(pdrv, (char*)buffer, sector, count) ? RES_OK : RES_ERROR;
     } else {
         res = sdReadSector(pdrv, (char*)buffer, sector) ? RES_OK : RES_ERROR;
@@ -769,18 +787,18 @@ DRESULT ff_sd_read(uint8_t pdrv, uint8_t* buffer, DWORD sector, UINT count)
 DRESULT ff_sd_write(uint8_t pdrv, const uint8_t* buffer, DWORD sector, UINT count)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if (card->status & STA_NOINIT) {
+    if(card->status & STA_NOINIT) {
         return RES_NOTRDY;
     }
 
-    if (card->status & STA_PROTECT) {
+    if(card->status & STA_PROTECT) {
         return RES_WRPRT;
     }
     DRESULT res = RES_OK;
 
     AcquireSPI lock(card);
 
-    if (count > 1) {
+    if(count > 1) {
         res = sdWriteSectors(pdrv, (const char*)buffer, sector, count) ? RES_OK : RES_ERROR;
     } else {
         res = sdWriteSector(pdrv, (const char*)buffer, sector) ? RES_OK : RES_ERROR;
@@ -794,7 +812,7 @@ DRESULT ff_sd_ioctl(uint8_t pdrv, uint8_t cmd, void* buff)
     case CTRL_SYNC:
         {
             AcquireSPI lock(s_cards[pdrv]);
-            if (sdSelectCard(pdrv)) {
+            if(sdSelectCard(pdrv)) {
                 sdDeselectCard(pdrv);
                 return RES_OK;
             }
@@ -830,7 +848,7 @@ bool sd_write_raw(uint8_t pdrv, uint8_t* buffer, DWORD sector)
 uint8_t sdcard_uninit(uint8_t pdrv)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if (pdrv >= FF_VOLUMES || card == NULL) {
+    if(pdrv >= FF_VOLUMES || card == NULL) {
         return 1;
     }
     AcquireSPI lock(card);
@@ -838,7 +856,7 @@ uint8_t sdcard_uninit(uint8_t pdrv)
     ff_diskio_register(pdrv, NULL);
     s_cards[pdrv] = NULL;
     esp_err_t err = ESP_OK;
-    if (card->base_path) {
+    if(card->base_path) {
         err = esp_vfs_fat_unregister_path(card->base_path);
         free(card->base_path);
     }
@@ -850,12 +868,12 @@ uint8_t sdcard_init(uint8_t cs, SPIClass * spi, int hz)
 {
 
     uint8_t pdrv = 0xFF;
-    if (ff_diskio_get_drive(&pdrv) != ESP_OK || pdrv == 0xFF) {
+    if(ff_diskio_get_drive(&pdrv) != ESP_OK || pdrv == 0xFF) {
         return pdrv;
     }
 
     ardu_sdcard_t * card = (ardu_sdcard_t *)malloc(sizeof(ardu_sdcard_t));
-    if (!card) {
+    if(!card) {
         return 0xFF;
     }
 
@@ -888,7 +906,7 @@ uint8_t sdcard_init(uint8_t cs, SPIClass * spi, int hz)
 uint8_t sdcard_unmount(uint8_t pdrv)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if (pdrv >= FF_VOLUMES || card == NULL) {
+    if(pdrv >= FF_VOLUMES || card == NULL) {
         return 1;
     }
     card->status |= STA_NOINIT;
@@ -902,11 +920,11 @@ uint8_t sdcard_unmount(uint8_t pdrv)
 bool sdcard_mount(uint8_t pdrv, const char* path, uint8_t max_files, bool format_if_empty)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if(pdrv >= FF_VOLUMES || card == NULL){
+    if(pdrv >= FF_VOLUMES || card == NULL) {
         return false;
     }
 
-    if(card->base_path){
+    if(card->base_path) {
         free(card->base_path);
     }
     card->base_path = strdup(path);
@@ -914,32 +932,32 @@ bool sdcard_mount(uint8_t pdrv, const char* path, uint8_t max_files, bool format
     FATFS* fs;
     char drv[3] = {(char)('0' + pdrv), ':', 0};
     esp_err_t err = esp_vfs_fat_register(path, drv, max_files, &fs);
-    if (err == ESP_ERR_INVALID_STATE) {
+    if(err == ESP_ERR_INVALID_STATE) {
         log_e("esp_vfs_fat_register failed 0x(%x): SD is registered.", err);
         return false;
-    } else if (err != ESP_OK) {
+    } else if(err != ESP_OK) {
         log_e("esp_vfs_fat_register failed 0x(%x)", err);
         return false;
     }
 
     FRESULT res = f_mount(fs, drv, 1);
-    if (res != FR_OK) {
+    if(res != FR_OK) {
         log_e("f_mount failed: %s", fferr2str[res]);
-        if(res == 13 && format_if_empty){
+        if(res == 13 && format_if_empty) {
             BYTE* work = (BYTE*) malloc(sizeof(BYTE) * FF_MAX_SS);
-            if (!work) {
+            if(!work) {
               log_e("alloc for f_mkfs failed");
               return false;
             }
             res = f_mkfs(drv, FM_ANY, 0, work, sizeof(BYTE) * FF_MAX_SS);
             free(work);
-            if (res != FR_OK) {
+            if(res != FR_OK) {
                 log_e("f_mkfs failed: %s", fferr2str[res]);
                 esp_vfs_fat_unregister_path(path);
                 return false;
             }
             res = f_mount(fs, drv, 1);
-            if (res != FR_OK) {
+            if(res != FR_OK) {
                 log_e("f_mount failed: %s", fferr2str[res]);
                 esp_vfs_fat_unregister_path(path);
                 return false;
@@ -957,7 +975,7 @@ bool sdcard_mount(uint8_t pdrv, const char* path, uint8_t max_files, bool format
 uint32_t sdcard_num_sectors(uint8_t pdrv)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if(pdrv >= FF_VOLUMES || card == NULL){
+    if(pdrv >= FF_VOLUMES || card == NULL) {
         return 0;
     }
     return card->sectors;
@@ -965,7 +983,7 @@ uint32_t sdcard_num_sectors(uint8_t pdrv)
 
 uint32_t sdcard_sector_size(uint8_t pdrv)
 {
-    if(pdrv >= FF_VOLUMES || s_cards[pdrv] == NULL){
+    if(pdrv >= FF_VOLUMES || s_cards[pdrv] == NULL) {
         return 0;
     }
     return 512;
@@ -974,7 +992,7 @@ uint32_t sdcard_sector_size(uint8_t pdrv)
 sdcard_type_t sdcard_type(uint8_t pdrv)
 {
     ardu_sdcard_t * card = s_cards[pdrv];
-    if(pdrv >= FF_VOLUMES || card == NULL){
+    if(pdrv >= FF_VOLUMES || card == NULL) {
         return CARD_NONE;
     }
     return card->type;
