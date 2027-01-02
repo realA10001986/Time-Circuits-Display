@@ -1438,7 +1438,7 @@ To update the firmware of your TCD
 <details>
 <summary>Firmware update without WiFi</summary>
 You can also update the firmware of your TCD without using WiFi, by means of an SD card. <i>Your TCD must be running firmware 4.01 or later for this procedure.</i><br>
-- Copy the firmware file to the SD card and rename it to <b>tcdfw.bin</b>__,<br>
+- Copy the firmware file to the SD card and rename it to <b>tcdfw.bin</b>,<br>
 - put the card in the slot and power up.<br>
 </details>
 
