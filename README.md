@@ -1258,6 +1258,8 @@ The TCD can be controlled through messages sent to topic **bttf/tcd/cmd**. Suppo
 - ```POWER_CONTROL_ON```: Take over Fake-Power control; POWER_xx commands now control Fake-Power.
 - ```POWER_CONTROL_OFF```: Release Fake-Power control
 - ```POWER_ON```, ```POWER_OFF```: Switch Fake-Power on or off, respectively.
+- ```DIALOG_x```: Play [Dialog](#dialogs) (x=0-3).
+- ```TTOUT_HIGH```, ```TTOUT_LOW```: Switch TT_OUT. Only if option [TT_OUT] __is controlled by commands 900/901__ is set.
 - ```INJECT_x```: See immediately below.
 
 #### The INJECT_x command
